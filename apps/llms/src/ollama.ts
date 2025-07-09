@@ -9,7 +9,7 @@ const DefinitionOutput = z.object({
   example: z.string(),
 });
 
-export const LLMSystemPrompt = ``;
+export const LLMSystemPrompt = `You are to define material science terms. Keep definitions concise and don't be conversational, just respond with a definition and an example using the term with the given definition.`;
 
 export const LLMCreateDefPrompt = (job: CreateJob) => {
   let str = `Term: ${job.term.term}\n\nExamples:\n`;
