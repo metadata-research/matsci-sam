@@ -60,7 +60,8 @@ import {
   modelUri,
   revisionUri,
   termPath,
-  termUri
+  termUri,
+  commentUri
 } from "./public-identifiers"
 import { diffToStringSimple } from "./definition-revisions"
 import {
@@ -111,6 +112,7 @@ export type ProvNode = {
   // remain document-scoped blank nodes in RDF. This label is derived without
   // exposing a database row id.
   rdfBlankNode?: string
+  generatedAtTime?: string
   profileUserId?: number
   // shown in the node details panel
   detail?: string
@@ -1694,6 +1696,25 @@ export const buildTermProvenance = async (
   }
 
   // --- accepted canonical AI contribution suggestions ---
+  const visibleComments = new Map(
+    comments.map((comment) => [
+      commentUri(term.slug, comment.id, term.vocabularySlug),
+      comment
+    ])
+  )
+  const addFeedbackCitations = (
+    feedbackId: string,
+    feedback: string,
+    revisionId: number | null
+  ) => {
+    // An explicit <IRI> in saved feedback cites a comment. A matching timestamp
+    // or similar wording cannot establish a citation. Never fetch a target.
+    for (const match of feedback.matchAll(/<([^<>\s]+)>/g)) {
+      const comment = visibleComments.get(match[1])
+      if (comment && comment.revisionId === revisionId)
+        addEdge(feedbackId, `comment_${comment.id}`, "references")
+    }
+  }
   // The preview is a first-class entity rather than being collapsed into the
   // published revision: a contributor may edit it before accepting it. This
   // keeps the model's exact output, every exact input, and the final human-
@@ -1869,6 +1890,11 @@ export const buildTermProvenance = async (
         }
       })
       addEdge(feedbackId, requester, "wasAttributedTo")
+      addFeedbackCitations(
+        feedbackId,
+        suggestion.feedback,
+        suggestion.sourceRevisionId
+      )
       if (sourceVersion) addEdge(feedbackId, sourceVersion, "wasDerivedFrom")
       addEdge(activityId, feedbackId, "used")
     }
@@ -2021,6 +2047,7 @@ export const buildTermProvenance = async (
       }
     })
     addEdge(feedbackId, personNode(suggestion.requester), "wasAttributedTo")
+    addFeedbackCitations(feedbackId, suggestion.comment, suggestion.revisionId)
 
     const promptId = `prompt_discussion_${suggestion.id}`
     addNode({
@@ -2143,6 +2170,7 @@ export const buildTermProvenance = async (
       label: `Comment by ${comment.author.name ?? "user"}`,
       type: "entity",
       detail: comment.message,
+      generatedAtTime: comment.createdAt,
       meta: commentMeta
     })
     addEdge(id, personNode(comment.author), "wasAttributedTo")
