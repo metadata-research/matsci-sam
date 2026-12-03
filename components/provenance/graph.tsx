@@ -27,6 +27,7 @@ import { Maximize2Icon, Minimize2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import "@xyflow/react/dist/style.css"
 import type { ProvEdge, ProvNode } from "@/lib/provenance"
+import { provenanceFocusViews } from "@/lib/provenance-focus"
 import {
   layoutProvenance,
   movedProvenanceRoute,
@@ -114,7 +115,11 @@ function ProvenanceEdge({
 
 const EDGE_TYPES = { provenance: ProvenanceEdge }
 
-const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
+const layout = (
+  provNodes: ProvNode[],
+  provEdges: ProvEdge[],
+  focused: boolean
+) => {
   const placed = layoutProvenance(provNodes, provEdges)
 
   const nodes: Node[] = placed.nodes.map((n) => {
@@ -138,7 +143,7 @@ const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: 12,
+        fontSize: focused ? 14 : 12,
         color: "var(--prov-node-fg)",
         border: "1px solid var(--prov-node-border)",
         padding: 6
@@ -157,7 +162,7 @@ const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
       type: "provenance",
       data: { route: e.route },
       label: e.rel,
-      labelStyle: { fontSize: 11, fill: "var(--foreground)" },
+      labelStyle: { fontSize: focused ? 13 : 11, fill: "var(--foreground)" },
       labelBgStyle: { fill: "var(--background)" },
       labelBgPadding: [6, 4],
       labelBgBorderRadius: 3,
@@ -258,9 +263,15 @@ export const ProvenanceGraph = ({
   edges: ProvEdge[]
   renderExtraDetails?: (node: ProvNode) => ReactNode
 }) => {
-  const { nodes, edges } = useMemo(
-    () => layout(provNodes, provEdges),
+  const views = useMemo(
+    () => provenanceFocusViews(provNodes, provEdges),
     [provNodes, provEdges]
+  )
+  const [viewKey, setViewKey] = useState("")
+  const view = views.find((item) => item.key === viewKey)
+  const { nodes, edges } = useMemo(
+    () => layout(view?.nodes ?? provNodes, view?.edges ?? provEdges, !!view),
+    [view, provNodes, provEdges]
   )
 
   const [selected, setSelected] = useState<ProvNode | null>(null)
@@ -301,6 +312,26 @@ export const ProvenanceGraph = ({
           : "space-y-2"
       }
     >
+      {views.length > 0 && (
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          Graph View
+          <select
+            className="max-w-full rounded border bg-background px-2 py-1"
+            value={view?.key ?? ""}
+            onChange={(event) => {
+              setViewKey(event.target.value)
+              setSelected(null)
+            }}
+          >
+            <option value="">Full Graph</option>
+            {views.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="flex items-center gap-3 text-xs flex-wrap">
         {LEGEND.map(({ label, type }) => (
           <span key={type} className="flex items-center gap-1">
@@ -320,7 +351,7 @@ export const ProvenanceGraph = ({
           expanded ? "flex-1 min-h-0" : "h-[480px]"
         }`}
       >
-        <ReactFlowProvider>
+        <ReactFlowProvider key={view?.key ?? "full"}>
           <Canvas
             layoutNodes={nodes}
             layoutEdges={edges}
