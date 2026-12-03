@@ -117,6 +117,14 @@ export const provenanceBodyTurtle = (
       `rdfs:label ${lit(n.label)}`
     ]
     if (n.detail) statements.push(`prov:value ${lit(n.detail)}`)
+    if (n.generatedAtTime) {
+      // PostgreSQL timestamptz can use a space and an hours-only offset.
+      // Preserve fractional seconds when rendering the XML Schema dateTime.
+      const time = n.generatedAtTime
+        .replace(" ", "T")
+        .replace(/([+-]\d\d)$/, "$1:00")
+      statements.push(`prov:generatedAtTime ${lit(time)}^^xsd:dateTime`)
+    }
     if (n.meta)
       for (const [key, value] of Object.entries(n.meta))
         if (value !== null && isPublicMetadataProperty(key))
