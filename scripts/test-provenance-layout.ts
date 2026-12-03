@@ -1,4 +1,6 @@
 import assert from "node:assert/strict"
+import type { ProvEdge, ProvNode } from "../lib/provenance"
+import { provenanceFocusViews } from "../lib/provenance-focus"
 import {
   layoutProvenance,
   movedProvenanceRoute,
@@ -106,3 +108,65 @@ assert.equal(
   1
 )
 console.log("PASS distinct parallel relations, empty and single-node histories")
+
+// Repeated wording alone cannot join two rounds. Require the generation to
+// use the published revision that was derived from the first accepted draft.
+const revisions: ProvNode[] = [1, 2, 3].map((n) => ({
+  id: `revision-${n}`,
+  label: `Definition ${n}`,
+  type: "entity",
+  detail: "same wording",
+  publicResource: {
+    uri: `urn:revision:${n}`,
+    specializationOf: `urn:definition:${n}`
+  }
+}))
+const roundNodes: ProvNode[] = [
+  ...revisions,
+  { id: "model", label: "Model", type: "software" }
+]
+const roundEdges: ProvEdge[] = []
+function relation(source: string, target: string, rel: ProvEdge["rel"]) {
+  roundEdges.push({ source, target, rel, id: `${source}->${target}:${rel}` })
+}
+for (const n of [1, 2]) {
+  const gen = `generate-${n}`,
+    pub = `publish-${n}`,
+    draft = `draft-${n}`
+  roundNodes.push(
+    { id: gen, label: "Generation", type: "activity" },
+    { id: pub, label: "Publication", type: "activity" },
+    { id: draft, label: "Draft", type: "entity", detail: "same wording" }
+  )
+  relation(draft, gen, "wasGeneratedBy")
+  relation(draft, "model", "wasAttributedTo")
+  relation(`revision-${n + 1}`, pub, "wasGeneratedBy")
+  relation(`revision-${n + 1}`, draft, "wasDerivedFrom")
+  relation(pub, draft, "used")
+  relation(gen, "revision-1", "used")
+}
+const histories = () =>
+  provenanceFocusViews(roundNodes, roundEdges).filter(
+    (view) => view.publicationComparison
+  )
+assert.equal(histories().length, 0)
+relation("generate-2", "revision-2", "used")
+const [history] = histories()
+assert.equal(histories().length, 1)
+assert.ok(history.edges.every((edge) => roundEdges.includes(edge)))
+assert.equal(history.publicationComparison?.activity, "publish-2")
+assert.equal(
+  history.nodes.find((node) => node.id === "publish-2")?.label,
+  "Publish model draft verbatim"
+)
+assert(!history.edges.some((edge) => edge.rel === "references"))
+roundEdges.splice(
+  roundEdges.findIndex(
+    (edge) => edge.source === "revision-2" && edge.target === "draft-1"
+  ),
+  1
+)
+assert.equal(histories().length, 0)
+console.log(
+  "PASS two rounds require recorded reuse and publication of the exact first draft"
+)

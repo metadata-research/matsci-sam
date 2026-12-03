@@ -4,7 +4,7 @@ import { ReactNode } from "react"
 // ("<term>", "<definition>", "<example>", "<feedback>"). Render them as
 // labeled sections instead of leaking the raw markup. Text without markers
 // passes through unchanged.
-const TAG_RE = /<(term|definition|example|feedback)>\s*/g
+const TAG_RE = /<(term|definition|example|feedback|critique)>\s*/g
 
 const SectionLabel = ({ children }: { children: ReactNode }) => (
   <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
