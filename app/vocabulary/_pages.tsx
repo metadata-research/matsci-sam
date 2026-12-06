@@ -5,9 +5,11 @@ import { TermDefaultDefinition } from "@/components/definition/term-default-defi
 import { TermOntologyContext } from "@/components/term/term-page-view"
 import {
   AdvancedOnly,
+  SimpleOnly,
   ViewColumns,
   ViewTabs
 } from "@/components/interface-view"
+import { ProvenanceTimeline } from "@/components/provenance/timeline"
 import { Badge } from "@/components/ui/badge"
 import { FacetEditor } from "@/components/tags/facet-editor"
 import { TermFacets, TermFacetsFallback } from "@/components/tags/term-facets"
@@ -275,11 +277,13 @@ export async function VocabularyTermPage({
     term.vocabularySlug,
     await currentContentViewer()
   )
-  const [, user, topDefinition, metadataField] = await Promise.all([
+  const [, user, topDefinition, metadataField, provenance] = await Promise.all([
     prefetches,
     userPromise,
     topDefinitionPromise,
-    findPublishedMetadataField(term.id)
+    findPublishedMetadataField(term.id),
+    // Simple shows the term's history in place of the metadata tools.
+    trpc.terms.provenance(term.id).catch(() => null)
   ])
   const isCurator = user?.role === "admin"
   const options = isCurator ? await facetOptions() : []
@@ -334,21 +338,30 @@ export async function VocabularyTermPage({
               aria-label="Term information"
               className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
             >
-              <Link
-                href={`/terms/${term.id}/metadata`}
-                className="text-primary hover:underline"
-              >
-                Usage &amp; metadata
-              </Link>
-              {metadataField ? (
+              <SimpleOnly className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a
+                  href="#term-history-heading"
+                  className="flex items-center gap-1 text-primary hover:underline"
+                >
+                  <NetworkIcon className="size-4" aria-hidden /> How these
+                  definitions developed
+                </a>
+              </SimpleOnly>
+              <AdvancedOnly className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link
-                  href={`/metadata/fields/${metadataField.id}`}
+                  href={`/terms/${term.id}/metadata`}
                   className="text-primary hover:underline"
                 >
-                  Field specification
+                  Usage &amp; metadata
                 </Link>
-              ) : null}
-              <AdvancedOnly className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {metadataField ? (
+                  <Link
+                    href={`/metadata/fields/${metadataField.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    Field specification
+                  </Link>
+                ) : null}
                 <Link
                   href={termActivityPath(term.slug, term.vocabularySlug)}
                   className="flex items-center gap-1 text-primary"
@@ -454,6 +467,38 @@ export async function VocabularyTermPage({
                 </div>
               )}
             </ViewColumns>
+
+            {provenance ? (
+              <SimpleOnly
+                as="section"
+                aria-labelledby="term-history-heading"
+                className="mt-10 space-y-3"
+              >
+                <h2 id="term-history-heading" className="text-xl font-semibold">
+                  How these definitions developed
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Each definition, comment, AI suggestion and revision recorded
+                  for this term, oldest first. Advanced shows the full
+                  provenance graph and the sources behind each revision.
+                </p>
+                <ProvenanceTimeline
+                  events={provenance.events}
+                  anchorBase={
+                    termPath(term.slug, term.vocabularySlug) + "/provenance"
+                  }
+                />
+                <Link
+                  href={
+                    termPath(term.slug, term.vocabularySlug) + "/provenance"
+                  }
+                  className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                >
+                  <NetworkIcon className="size-4" aria-hidden /> Open the
+                  provenance page
+                </Link>
+              </SimpleOnly>
+            ) : null}
           </ViewTabs>
         </section>
       </main>
