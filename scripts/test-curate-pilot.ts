@@ -481,7 +481,7 @@ try {
         }),
         directory
       ),
-    /Invalid enum value/
+    /Invalid option/
   )
 } finally {
   rmSync(directory, { recursive: true, force: true })

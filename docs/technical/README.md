@@ -32,5 +32,6 @@ metadata reference.
 | [Pilot tooling](pilot-tooling.md)                     | Curation manifests, simulated participants, checkpoints, and verification                                              |
 
 Before changing a write path, check its schema constraints, application rules,
-release invariants, and tests. The notes describe repository behavior. Consult
-the operations repository for the configuration and release running on a host.
+release invariants, and tests. The notes describe the behavior of the code in
+this repository. Host configuration and deployment procedures are not part of
+this repository.
