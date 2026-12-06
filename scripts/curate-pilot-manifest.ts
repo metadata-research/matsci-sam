@@ -181,7 +181,7 @@ const manifestSchema = z
         collections: z.array(slugSchema).default([])
       })
       .strict()
-      .default({}),
+      .prefault({}),
     communities: z.array(communitySchema).default([]),
     collections: z.array(collectionSchema).default([]),
     studies: z.array(studySchema).default([])

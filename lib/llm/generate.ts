@@ -1,7 +1,7 @@
 import { generateAgentOne } from "./agent-one"
 import { Ollama } from "ollama"
 import { z } from "zod"
-import zodToJsonSchema from "zod-to-json-schema"
+import { toJsonSchema } from "./json-schema"
 import type { InferenceConfig } from "./config"
 import { ClientCredentialsTokens, inferenceTokens } from "./oauth"
 import { ollamaResponseSchema } from "./ollama-response-schema"
@@ -92,7 +92,7 @@ export const generateStructured = async <T extends z.ZodTypeAny>(
           json_schema: {
             name: "structured_response",
             strict: true,
-            schema: zodToJsonSchema(schema)
+            schema: toJsonSchema(schema)
           }
         },
         max_tokens: config.maxTokens,

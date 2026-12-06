@@ -81,17 +81,17 @@ export const createReviewSchema = z
       .array(z.string().min(1).max(300))
       .max(MAX_REVIEW_ITEMS)
       .optional(),
-    requestId: z.string().uuid().optional()
+    requestId: z.string().guid().optional()
   })
   .strict()
 export const saveReviewSchema = z
   .object({
-    itemId: z.string().uuid(),
+    itemId: z.string().guid(),
     response: reviewResponseSchema.nullable(),
     comment: z.string().trim().max(4000).default(""),
-    datasetExerciseRevisionId: z.string().uuid().nullable().optional(),
+    datasetExerciseRevisionId: z.string().guid().nullable().optional(),
     expectedVersion: z.number().int().nonnegative(),
-    mutationId: z.string().uuid()
+    mutationId: z.string().guid()
   })
   .strict()
 export function communityReviewHref(
@@ -123,7 +123,7 @@ export function normalizeCommunityReviewReturn(
   const params = new URLSearchParams(match[2])
   if (
     params.get("view") !== "review" ||
-    !z.string().uuid().safeParse(params.get("round")).success
+    !z.string().guid().safeParse(params.get("round")).success
   )
     return null
   const seen = new Set<string>()
@@ -131,7 +131,7 @@ export function normalizeCommunityReviewReturn(
     if (seen.has(key)) return null
     seen.add(key)
     if (key === "view" || key === "round") continue
-    if (key === "item" && z.string().uuid().safeParse(part).success) continue
+    if (key === "item" && z.string().guid().safeParse(part).success) continue
     if (key === "profile" && /^[a-z0-9_-]{1,80}$/.test(part)) continue
     return null
   }
