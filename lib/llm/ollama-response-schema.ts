@@ -1,5 +1,5 @@
 import { z } from "zod"
-import zodToJsonSchema from "zod-to-json-schema"
+import { toJsonSchema } from "./json-schema"
 
 /**
  * The deployed Ollama grammar compiler rejects bounded definition strings.
@@ -7,7 +7,7 @@ import zodToJsonSchema from "zod-to-json-schema"
  * original Zod schema after generation. Other transports retain every bound.
  */
 export function ollamaResponseSchema(schema: z.ZodTypeAny) {
-  const output = zodToJsonSchema(schema)
+  const output = toJsonSchema(schema)
   const visit = (value: unknown): void => {
     if (Array.isArray(value)) {
       value.forEach(visit)

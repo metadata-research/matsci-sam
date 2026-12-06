@@ -7,8 +7,7 @@ create a reusable link for either a public or members-only community, copy it
 again after reload, replace it or turn it off. The private-content notice appears
 beside the control. Recipients sign in and explicitly join as ordinary members.
 This user-approved policy extends the earlier conference invitation design below.
-Legacy links do not gain private admission authority. Verification is recorded
-in [the progress document](matcore-workflow-progress.md).
+Legacy links do not gain private admission authority.
 
 ## Compact review and source guidance, October 29, 2026
 
@@ -22,8 +21,7 @@ When value guidance exists, missing structured rules show Not recorded
 separately. The disclosure is labelled Value guidance and field rules, with
 the guidance near the top. This applies to the shared metadata components,
 including independent community fields. It does not infer a rule from prose
-or rewrite a source, draft or review snapshot. Verification is recorded in
-[the progress document](matcore-workflow-progress.md).
+or rewrite a source, draft or review snapshot.
 
 ## Phase Field member journey, October 29, 2026
 
@@ -58,13 +56,10 @@ that distinction was a presentation follow-up, addressed in the compact review
 entry above. The source baseline was
 not rewritten during this work.
 
-Evidence and complete verification are recorded in
-[the progress document](matcore-workflow-progress.md).
-
 ## Conference participation review, October 29, 2026
 
 Status: the following records the design and source review. Implementation and
-local acceptance are complete; see [the October 29 progress entry](matcore-workflow-progress.md#community-reviews-implementation-october-29-2026).
+local acceptance are complete.
 No remote content or memberships were changed. Quick start, reusable review
 rounds, configurable response presets and bounded invitations are now available
 locally. Real provider signup and shared-server verification remain deployment
@@ -79,11 +74,10 @@ of the proposed workflow.
 
 ### Findings
 
-The deployed MatCore page was inspected as an ordinary member on Ego. The
+The deployed MatCore page was inspected as an ordinary member on the public site. The
 Materials Metadata Examples page was inspected for comparison. The review
 followed Standard, the Phase field filter, Proposals and People without
-creating application records. Screenshots are in the parent workspace under
-`.matsci-stage/community-quick-start-review-20261029/`.
+creating application records.
 
 - MatCore opens the full 248-field catalog. Phase Field is under a selector
   labelled Profile. Selecting it shows 47 fields and a separate common-core
@@ -243,7 +237,8 @@ and revoked invitations, and preservation of the review destination. Test saving
 reload, two tabs, rapid clicks, interrupted saves, editing a response, skipping,
 new versions, exact-version counts and return from a proposal draft. Confirm that
 prior drafts, baseline fields, provenance, votes and survey records are unchanged.
-Use local or Superego fixtures for mutation tests before any Ego deployment.
+Use local or development site fixtures for mutation tests before any public
+site deployment.
 
 ## Earlier interface review
 
@@ -252,8 +247,6 @@ Installed catalogs, enabled tools, permissions and available work determine the
 visible controls. Community names and slugs do not select a special layout.
 Catalog search and the changes below follow the October 23 usability review.
 The original observations remain below as a record of that review.
-Implementation and verification are recorded in
-[metadata workflow progress](matcore-workflow-progress.md).
 
 - Overview offers vocabulary browsing and recent private work for its author.
 - My work places saved sections before empty ones, with creation actions in
@@ -290,10 +283,7 @@ ordinary-term draft card and metadata introduction/creation controls precede
 it. Pagination is only below the list. The community navigation scrolls away.
 
 The view has no section navigator. Most visible section headings lack stable
-IDs; `my-field-drafts` is already available. The screenshot and DOM measurements
-are saved outside the repository in
-`.matsci-stage/matcore-dev/community-interface-inventory/my-work.png` and
-`measurements.json`, relative to the parent workspace.
+IDs; `my-field-drafts` is already available.
 
 The wider inventory below is based on source inspection, including independent
 reviews of surrounding workflows and navigation behavior. It is not a new
