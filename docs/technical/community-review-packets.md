@@ -98,9 +98,9 @@ installation. The full corpus stays outside Git. Existing 0.3.0
 source records, grants, drafts and provenance must remain unchanged. The new
 reference is granted only to an authorized members-only community.
 
-A future Ego release needs backup and migration rehearsal for `0077`, followed
+A future public site release needs backup and migration rehearsal for `0077`, followed
 by a separately reviewed v0.5.0 source installation if requested. Do not
-reimport existing drafts, copy a workstation database to Ego, or retarget
+reimport existing drafts, copy a workstation database to the public site, or retarget
 existing review rounds. Create a new version-specific round when appropriate.
 Deploy through the normal preservation process and avoid public test entries.
 
@@ -111,7 +111,7 @@ revision links, review items and responses continue to use their recorded
 source version. A cross-version transfer is a separate contribution with
 explicit lineage, never an update to the old source binding.
 
-Before an Ego transition, capture a fresh Ego backup and fingerprints of all
+Before a public site transition, capture a fresh backup and fingerprints of all
 existing records and source/version relationships. Rehearse on a restored
 copy and verify those fingerprints again after the live operation. Any
 unexplained change blocks completion. UI acceptance must include existing
