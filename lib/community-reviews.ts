@@ -196,7 +196,7 @@ export async function reviewCandidates(
     }
     if (key.startsWith("proposal:")) {
       const id = key.slice("proposal:".length)
-      if (!z.string().uuid().safeParse(id).success) continue
+      if (!z.string().guid().safeParse(id).success) continue
       const [stored] = await reader
         .select({ fieldId: fields.id })
         .from(revisions)

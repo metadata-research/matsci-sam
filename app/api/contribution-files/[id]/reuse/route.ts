@@ -14,9 +14,9 @@ const inputSchema = z
       .array(
         z
           .object({
-            draftId: z.string().uuid(),
+            draftId: z.string().guid(),
             expectedVersion: z.number().int().positive(),
-            mutationId: z.string().uuid()
+            mutationId: z.string().guid()
           })
           .strict()
       )
@@ -44,7 +44,7 @@ export async function POST(
       { status: 401 }
     )
   const { id } = await context.params
-  if (!z.string().uuid().safeParse(id).success)
+  if (!z.string().guid().safeParse(id).success)
     return Response.json({ error: "Source not found." }, { status: 404 })
   let input: z.infer<typeof inputSchema>
   try {
