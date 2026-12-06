@@ -34,7 +34,7 @@ import {
 } from "@/lib/community-standard"
 import { termPath } from "@/lib/public-identifiers"
 
-const identity = z.object({ id: z.string().uuid() }).strict()
+const identity = z.object({ id: z.string().guid() }).strict()
 const versioned = identity.extend({
   expectedVersion: z.number().int().positive()
 })
@@ -78,7 +78,7 @@ export const matcoreWorkflowRouter = createTRPCRouter({
         .object({
           vocabularySlug,
           referenceReleaseId: sourceId.optional(),
-          releaseId: z.string().uuid().optional()
+          releaseId: z.string().guid().optional()
         })
         .strict()
     )
@@ -89,7 +89,7 @@ export const matcoreWorkflowRouter = createTRPCRouter({
     .input(
       z
         .object({
-          id: z.string().uuid(),
+          id: z.string().guid(),
           vocabularySlug,
           referenceReleaseId: sourceId.optional(),
           name: z.string().trim().min(1).max(100),
@@ -109,7 +109,7 @@ export const matcoreWorkflowRouter = createTRPCRouter({
     .input(
       z
         .object({
-          revisionId: z.string().uuid(),
+          revisionId: z.string().guid(),
           text: z.string().trim().min(1).max(4000)
         })
         .strict()
@@ -238,7 +238,7 @@ export const matcoreWorkflowRouter = createTRPCRouter({
   updateDraft: privateProcedure
     .input(
       versioned.extend({
-        mutationId: z.string().uuid(),
+        mutationId: z.string().guid(),
         payload: matcoreDraftPayloadSchema
       })
     )
@@ -268,12 +268,12 @@ export const matcoreWorkflowRouter = createTRPCRouter({
       return result
     }),
   getField: baseProcedure
-    .input(identity.extend({ revisionId: z.string().uuid().optional() }))
+    .input(identity.extend({ revisionId: z.string().guid().optional() }))
     .query(({ ctx, input }) =>
       getMatcoreField(db, input.id, input.revisionId, ctx.session.id ?? null)
     ),
   revise: privateProcedure
-    .input(z.object({ revisionId: z.string().uuid() }).strict())
+    .input(z.object({ revisionId: z.string().guid() }).strict())
     .mutation(({ ctx, input }) =>
       db.transaction((tx) =>
         reviseMatcoreField(tx, input.revisionId, ctx.userId)
@@ -283,7 +283,7 @@ export const matcoreWorkflowRouter = createTRPCRouter({
     .input(
       z
         .object({
-          revisionId: z.string().uuid(),
+          revisionId: z.string().guid(),
           reason: z.string().trim().min(1).max(4000)
         })
         .strict()
@@ -301,7 +301,7 @@ export const matcoreWorkflowRouter = createTRPCRouter({
     .input(
       z
         .object({
-          revisionId: z.string().uuid(),
+          revisionId: z.string().guid(),
           decision: z.enum(["accepted", "changes_requested", "declined"]),
           reason: z.string().trim().min(1).max(4000)
         })

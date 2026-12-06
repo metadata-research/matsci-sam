@@ -18,7 +18,7 @@ export const standardXmlExportSchema = z
       .max(500)
       .regex(/^[a-zA-Z0-9_.:-]+$/)
       .optional(),
-    releaseId: z.string().uuid().optional(),
+    releaseId: z.string().guid().optional(),
     profile: z
       .string()
       .regex(/^[a-z][a-z0-9_-]*$/)
