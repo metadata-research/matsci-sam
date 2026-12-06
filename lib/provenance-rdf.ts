@@ -5,7 +5,8 @@ import type { buildTermProvenance } from "./provenance"
 import {
   applicationMetadataNamespaceUri,
   applicationMetadataUri,
-  termUri
+  termUri,
+  vocabularyUri
 } from "./public-identifiers"
 import { lit } from "./rdf-literal"
 
@@ -29,6 +30,7 @@ export const PROVENANCE_PREFIXES = `@prefix rdf: <http://www.w3.org/1999/02/22-r
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix matsci: <${applicationMetadataNamespaceUri}> .
 
 `
@@ -100,6 +102,17 @@ export const provenanceBodyTurtle = (
     )
   )
 
+  const currentRevisions = publicNodes.filter(
+    (n) => n.publicResource?.specializationOf && n.meta?.current === "yes"
+  )
+  const conceptStatements = vocabularyTriples
+    ? [
+        `skos:inScheme <${vocabularyUri(prov.term.vocabularySlug)}>`,
+        `skos:prefLabel ${lit(prov.term.term)}@en`,
+        ...currentRevisions.map((n) => `skos:definition ${node(n.id)}`)
+      ]
+    : []
+
   const lines: string[] = []
 
   for (const n of publicNodes) {
@@ -108,7 +121,9 @@ export const provenanceBodyTurtle = (
       stableDefinitions.has(n.publicResource.uri)
     const statements = [
       `a ${TYPE_MAP[n.type]}${
-        n.publicResource?.specializationOf && statesVocabularyTriples(n)
+        n.type === "term" && vocabularyTriples
+          ? ", skos:Concept"
+          : n.publicResource?.specializationOf && statesVocabularyTriples(n)
           ? ", matsci:DefinitionRevision"
           : isExplicitStableDefinition && vocabularyTriples
             ? ", matsci:Definition"
@@ -116,6 +131,7 @@ export const provenanceBodyTurtle = (
       }`,
       `rdfs:label ${lit(n.label)}`
     ]
+    if (n.type === "term") statements.push(...conceptStatements)
     if (n.detail) statements.push(`prov:value ${lit(n.detail)}`)
     if (n.generatedAtTime) {
       // PostgreSQL timestamptz can use a space and an hours-only offset.
