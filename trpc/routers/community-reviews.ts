@@ -28,7 +28,7 @@ import {
   communityReviewExerciseResults
 } from "@/lib/community-reviews"
 
-const identity = z.object({ id: z.string().uuid() }).strict()
+const identity = z.object({ id: z.string().guid() }).strict()
 const mutation = authenticatedProcedure.meta({ marksGraphs: false })
 export const communityReviewsRouter = createTRPCRouter({
   exerciseSetup: authenticatedProcedure
@@ -109,7 +109,7 @@ export const communityReviewsRouter = createTRPCRouter({
       communityReviewResults(db, input.id, ctx.userId)
     ),
   suggest: mutation
-    .input(z.object({ itemId: z.string().uuid() }))
+    .input(z.object({ itemId: z.string().guid() }))
     .mutation(({ input, ctx }) =>
       db.transaction((tx) => suggestFromReview(tx, input.itemId, ctx.userId))
     ),
@@ -117,7 +117,7 @@ export const communityReviewsRouter = createTRPCRouter({
     .input(
       z
         .object({
-          roundId: z.string().uuid(),
+          roundId: z.string().guid(),
           days: z.number().int().min(1).max(30).default(14)
         })
         .strict()

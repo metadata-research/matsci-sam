@@ -31,7 +31,7 @@ export const termReferencesRouter = createTRPCRouter({
     .input(
       z
         .object({
-          lookupId: z.string().uuid(),
+          lookupId: z.string().guid(),
           provider: z.enum(["chebi", "wolfram"])
         })
         .strict()
@@ -216,7 +216,7 @@ export const termReferencesRouter = createTRPCRouter({
     .input(
       z
         .object({
-          referenceId: z.string().uuid(),
+          referenceId: z.string().guid(),
           action: z.enum(["copied", "added_to_draft"])
         })
         .strict()

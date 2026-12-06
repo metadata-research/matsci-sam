@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/current-user"
 import { getMatcoreField } from "@/lib/matcore-workflow"
 
 export const dynamic = "force-dynamic"
-const uuid = z.string().uuid()
+const uuid = z.string().guid()
 
 /** A revision-pinned JSON snapshot, not a JSON Schema or validation claim. */
 export async function GET(

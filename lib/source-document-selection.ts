@@ -11,9 +11,9 @@ const sourceLocationSchema = z.object({
 
 /** Restoration data only; the server replaces it from the stored generation. */
 export const sourceInputSnapshotSchema = z.object({
-  fileId: z.string().uuid(),
-  extractionId: z.string().uuid(),
-  checkId: z.string().uuid(),
+  fileId: z.string().guid(),
+  extractionId: z.string().guid(),
+  checkId: z.string().guid(),
   title: z.string().max(200),
   origin: z.enum(["upload", "paste"]),
   fileHash: z.string().max(200),
@@ -50,8 +50,8 @@ export const sourceInputSnapshotSchema = z.object({
   extractionSteps: z
     .array(
       z.object({
-        id: z.string().uuid(),
-        parentExtractionId: z.string().uuid().nullable(),
+        id: z.string().guid(),
+        parentExtractionId: z.string().guid().nullable(),
         correctedById: z.number().int().positive().nullable(),
         textHash: z.string().max(200),
         parserVersion: z.string().max(200),
@@ -65,8 +65,8 @@ export const sourceInputSnapshotSchema = z.object({
 })
 
 export const sourceContextSelectionSchema = z.object({
-  fileId: z.string().uuid(),
-  checkId: z.string().uuid(),
+  fileId: z.string().guid(),
+  checkId: z.string().guid(),
   mode: z.enum(["passages", "full"]),
   passageIds: z.array(z.string().max(200)).max(SOURCE_MAX_SELECTED_PASSAGES),
   ocrReviewed: z.boolean()
