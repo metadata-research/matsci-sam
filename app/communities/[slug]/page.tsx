@@ -62,6 +62,12 @@ import { CommunityStandardWorkspace } from "@/components/metadata-workspace/comm
 import { matcoreProfileSchema } from "@/lib/matcore-workflow-types"
 import { matcoreCatalogHref } from "@/lib/matcore-catalog-navigation"
 import { OnThisPage } from "@/components/on-this-page"
+import { CommunityRecordFields } from "@/components/communities/record-fields"
+import { communityMetadataFields } from "@/lib/community-metadata"
+import {
+  communityMetadataProfileIri,
+  communityMetadataProfilePath
+} from "@/lib/community-metadata-iri"
 import { vocabularyTerms } from "@/app/vocabulary/_data"
 import { termPath } from "@/lib/public-identifiers"
 import {
@@ -428,6 +434,8 @@ export default async function CommunityPage({
   ])
 
   const runs = mayRunCommunity(user ?? null, membership) && !community.retiredAt
+  const recordFields =
+    view === "overview" ? await communityMetadataFields(community.id) : []
   // The walkthrough of each study, for a runner: whether it has steps,
   // whether anyone has started, and who has finished. Read through the
   // router, which applies the same rule as the control next to it.
@@ -593,6 +601,17 @@ export default async function CommunityPage({
               </Button>
             </div>
           </section>
+        ) : null}
+        {view === "overview" ? (
+          <CommunityRecordFields
+            communityId={community.id}
+            fields={recordFields}
+            turtleHref={
+              communityMetadataProfilePath(community.vocabularySlug) + ".ttl"
+            }
+            profileIri={communityMetadataProfileIri(community.vocabularySlug)}
+            canManage={runs}
+          />
         ) : null}
         {view === "settings" ? (
           <section

@@ -40,6 +40,7 @@ import {
   collectionUri,
   conceptUri,
   definitionUri,
+  commentUri,
   modelUri,
   revisionUri,
   statementUri,
@@ -294,7 +295,7 @@ export class ProvenanceDatasetView {
   // the dataset blocks add to what that body says about it.
   commentIri(row: WalkthroughCommentRow) {
     const term = this.termOfDefinition(row.definitionId)
-    return `${termUri(term.slug, term.vocabularySlug)}/provenance#comment_${row.id}`
+    return commentUri(term.slug, row.id, term.vocabularySlug)
   }
 
   definitionIri(id: number) {

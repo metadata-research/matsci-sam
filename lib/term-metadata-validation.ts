@@ -5,6 +5,7 @@ import {
   knownMetadataCatalogField
 } from "./dictionary-metadata"
 import { isAbsoluteHttpIri } from "./kos"
+import { parseCommunityMetadataFieldIri } from "./community-metadata-iri"
 import { identifierBaseUrl } from "./public-identifiers"
 
 const optionalText = (limit: number) =>
@@ -51,7 +52,9 @@ export const termMetadataInputSchema = z
       if (
         (input.fieldKey === "usedAsValueFor" ||
           input.fieldKey === "describesMetadataField") &&
-        !knownMetadataCatalogField(input.value, identifierBaseUrl)
+        !knownMetadataCatalogField(input.value, identifierBaseUrl) &&
+        // A community field is checked against the database when saved.
+        !parseCommunityMetadataFieldIri(input.value)
       )
         ctx.addIssue({
           code: "custom",

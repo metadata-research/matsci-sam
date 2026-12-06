@@ -3,7 +3,7 @@
 Document extraction and OCR run in a separate serial worker, outside Next.js
 request handling. The release includes the worker and a systemd unit template;
 installing the application alone does not start it. The local QA worker has been
-exercised. This document does not assert deployment to Superego or production.
+exercised. This document does not assert deployment to the development or public site.
 
 ## Deployment requirements
 
