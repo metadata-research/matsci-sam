@@ -13,11 +13,19 @@ export type ProvenanceRoute = {
   target: Point
 }
 
-export function layoutProvenance(nodes: ProvNode[], edges: ProvEdge[]) {
+export function layoutProvenance(
+  nodes: ProvNode[],
+  edges: ProvEdge[],
+  chronological = false
+) {
   // Preserve separate relations between the same pair of records. Reserving
   // label space only helps if we also render Dagre's routes and label positions.
   const graph = new dagre.graphlib.Graph({ multigraph: true })
-  graph.setGraph({ rankdir: "LR", nodesep: 36, ranksep: 64, edgesep: 24 })
+  graph.setGraph(
+    chronological
+      ? { rankdir: "BT", nodesep: 24, ranksep: 22, edgesep: 16 }
+      : { rankdir: "LR", nodesep: 36, ranksep: 64, edgesep: 24 }
+  )
   nodes.forEach((node) =>
     graph.setNode(node.id, {
       width: PROVENANCE_NODE_WIDTH,
@@ -63,8 +71,12 @@ export function layoutProvenance(nodes: ProvNode[], edges: ProvEdge[]) {
         route: {
           points: route.points,
           label: { x: route.x!, y: route.y! },
-          source: { x: source.x + PROVENANCE_NODE_WIDTH / 2, y: source.y },
-          target: { x: target.x - PROVENANCE_NODE_WIDTH / 2, y: target.y }
+          source: chronological
+            ? { x: source.x, y: source.y - PROVENANCE_NODE_HEIGHT / 2 }
+            : { x: source.x + PROVENANCE_NODE_WIDTH / 2, y: source.y },
+          target: chronological
+            ? { x: target.x, y: target.y + PROVENANCE_NODE_HEIGHT / 2 }
+            : { x: target.x - PROVENANCE_NODE_WIDTH / 2, y: target.y }
         } satisfies ProvenanceRoute
       }
     })
