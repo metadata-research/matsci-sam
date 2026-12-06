@@ -4,12 +4,16 @@ import { after, NextRequest, NextResponse } from "next/server"
 import {
   createEmailAuthToken,
   EmailAddressSchema,
+  emailAuthClientKey,
   EmailAuthIntentSchema,
   emailAuthTokenExpiry,
   getAuthSiteUrl,
+  getEmailAuthMaxActiveLinks,
   hashEmailAuthToken,
   isEmailAccountCreationEnabled,
-  isEmailAuthEnabled
+  isEmailAuthEnabled,
+  isUndeliverableEmailDomain,
+  takeEmailAuthClientAllowance
 } from "@/lib/email-auth"
 import { sendEmailAuthLink } from "@/lib/email"
 import { normalizeAuthReturnTo } from "@/lib/auth-return"
@@ -36,6 +40,11 @@ export const POST = async (request: NextRequest) => {
   const email = parsed.data
   const allowAccountCreation = parsedIntent.data === "create"
   if (allowAccountCreation && !isEmailAccountCreationEnabled())
+    return genericRedirect()
+  // Throttled and undeliverable requests get the same confirmation as any
+  // other, so the response reveals neither limits nor account status.
+  if (isUndeliverableEmailDomain(email)) return genericRedirect()
+  if (!takeEmailAuthClientAllowance(emailAuthClientKey(request.headers)))
     return genericRedirect()
 
   const now = new Date().toISOString()
@@ -80,6 +89,16 @@ export const POST = async (request: NextRequest) => {
       )
       .limit(1)
     if (recent) return false
+
+    const [active] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(emailAuthTokensTable)
+      .where(gt(emailAuthTokensTable.expiresAt, now))
+      .limit(1)
+    if ((active?.count ?? 0) >= getEmailAuthMaxActiveLinks()) {
+      console.error("Passwordless authentication site limit reached")
+      return false
+    }
 
     await tx
       .update(emailAuthTokensTable)
