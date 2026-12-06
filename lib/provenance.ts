@@ -2318,6 +2318,13 @@ export const buildTermProvenance = async (
       }
     })
     addEdge(id, author.nodeId, "wasAttributedTo")
+    // A statement about one revision is drawn next to that revision.
+    if (revision)
+      addEdge(
+        id,
+        revisionNodeId(revision.definitionId, revision.version),
+        "references"
+      )
   }
 
   // Publication can preserve contributor citations and accepted model inputs
