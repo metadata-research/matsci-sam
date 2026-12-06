@@ -3,8 +3,8 @@
 MatSci-SAM is a community metadata dictionary for materials science. Contributors
 write and compare definitions, add examples and references, and discuss proposed
 revisions. The application records the history and attribution of these
-contributions and publishes vocabulary and provenance metadata. Studies organize
-community review of selected term lists.
+contributions and publishes vocabulary and provenance metadata. A study is a
+structured review of a selected term list by a community.
 
 The application uses Next.js, React, PostgreSQL, Drizzle ORM, and tRPC. Optional
 services provide AI assistance, ontology lookup, and an RDF graph store.
@@ -59,9 +59,9 @@ Run database tests on an isolated database with migrations applied. Several test
 create fixtures or seed data. Follow the setup in the workflow for the database
 and graph tests.
 
-Documentation changes should preserve working links, interface labels,
-and the study help headings used by the application. Run `pnpm test:surveys` and
-`pnpm test:contributions` when changing the corresponding guides.
+Documentation changes follow the [editing rules](docs/README.md#editing). Run
+`pnpm test:surveys` and `pnpm test:contributions` when changing the
+corresponding guides.
 
 ## Contributions and releases
 
@@ -69,19 +69,19 @@ Open code and documentation pull requests against `dev`. Vocabulary contribution
 made through the site do not require a GitHub pull request.
 
 A merged pull request updates source control. A maintainer releases the reviewed
-commit to the development site for hands-on verification before releasing it to
-the public site. Deployment procedures and host configuration are maintained in
-the separate operations repository.
+commit to the development site for verification before releasing it to the
+public site. Deployment procedures and host configuration are not part of this
+repository.
 
 ## Project structure
 
-| Directory | Contents |
-| --- | --- |
-| `app/` | Next.js routes, pages, and server actions |
-| `components/` | Shared interface components |
-| `trpc/` | Application procedures and authorization |
-| `drizzle/` | Database schema, migrations, and invariants |
-| `lib/` | Authentication, contributions, metadata, mail, and service integrations |
-| `scripts/` | Tests, data tools, and diagnostics |
-| `docs/` | User guides, metadata reference, and technical documentation |
-| `content/studies/` | Tracked study copy for participants |
+| Directory          | Contents                                                                |
+| ------------------ | ----------------------------------------------------------------------- |
+| `app/`             | Next.js routes, pages, and server actions                               |
+| `components/`      | Shared interface components                                             |
+| `trpc/`            | Application procedures and authorization                                |
+| `drizzle/`         | Database schema, migrations, and invariants                             |
+| `lib/`             | Authentication, contributions, metadata, mail, and service integrations |
+| `scripts/`         | Tests, data tools, and diagnostics                                      |
+| `docs/`            | User guides, metadata reference, and technical documentation            |
+| `content/studies/` | Tracked study copy for participants                                     |
