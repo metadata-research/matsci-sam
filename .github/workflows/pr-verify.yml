@@ -288,9 +288,9 @@ jobs:
         run: |
           mkdir -p ~/.cache/jena
           curl -fsSL -o ~/.cache/jena/apache-jena-$JENA_VERSION.tar.gz \
-            https://dlcdn.apache.org/jena/binaries/apache-jena-$JENA_VERSION.tar.gz
+            https://archive.apache.org/dist/jena/binaries/apache-jena-$JENA_VERSION.tar.gz
           curl -fsSL -o ~/.cache/jena/apache-jena-fuseki-$JENA_VERSION.tar.gz \
-            https://dlcdn.apache.org/jena/binaries/apache-jena-fuseki-$JENA_VERSION.tar.gz
+            https://archive.apache.org/dist/jena/binaries/apache-jena-fuseki-$JENA_VERSION.tar.gz
 
       - name: Unpack Apache Jena and Fuseki
         run: |
@@ -382,7 +382,7 @@ jobs:
         run: |
           mkdir -p ~/.cache/jena
           curl -fsSL -o ~/.cache/jena/apache-jena-$JENA_VERSION.tar.gz \
-            https://dlcdn.apache.org/jena/binaries/apache-jena-$JENA_VERSION.tar.gz
+            https://archive.apache.org/dist/jena/binaries/apache-jena-$JENA_VERSION.tar.gz
 
       - name: Unpack Apache Jena
         run: |
