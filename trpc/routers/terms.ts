@@ -26,7 +26,7 @@ export const termsRouter = createTRPCRouter({
       z
         .object({
           vocabularySlug: z.string().trim().min(1).max(200),
-          draftId: z.string().uuid().optional()
+          draftId: z.string().guid().optional()
         })
         .optional()
     )

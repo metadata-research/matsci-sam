@@ -34,7 +34,7 @@ export const setupDraftSchema = z.object({
   mode: z.enum(["single", "import"]),
   term: z.string().max(TERM_MAX_LENGTH),
   definition: z.string().max(DEFINITION_MAX_LENGTH),
-  termDraftId: z.string().uuid().nullable().default(null),
+  termDraftId: z.string().guid().nullable().default(null),
   termDraftDestinationChanged: z.boolean().default(false),
   text: z.string().max(1000000),
   format: z.enum(["csv", "tsv"]),

@@ -11,7 +11,7 @@ export const runtime = "nodejs"
 type Context = { params: Promise<{ id: string }> }
 export async function GET(_request: Request, context: Context) {
   const { id } = await context.params
-  if (!z.string().uuid().safeParse(id).success)
+  if (!z.string().guid().safeParse(id).success)
     return new Response("Not found", { status: 404 })
   const session = await getSession()
   const file = await readContributionFile(id, session.id)
@@ -36,7 +36,7 @@ export async function DELETE(request: Request, context: Context) {
     return Response.json({ error: "Log in to remove a file." }, { status: 401 })
   const { id } = await context.params
   if (
-    !z.string().uuid().safeParse(id).success ||
+    !z.string().guid().safeParse(id).success ||
     !(await removePendingContributionFile(id, session.id))
   )
     return Response.json({ error: "Pending file not found." }, { status: 404 })

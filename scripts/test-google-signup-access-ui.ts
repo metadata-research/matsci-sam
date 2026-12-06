@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { mkdir } from "node:fs/promises"
 import { and, eq, inArray } from "drizzle-orm"
-import { expect, type BrowserContext } from "@playwright/test"
+import { expect, type APIResponse, type BrowserContext } from "@playwright/test"
 import {
   db,
   usersTable,
@@ -206,14 +206,16 @@ async function main() {
           "awaiting review"
         )
         await locked(context)
-        const request = await db.query.communityAccessRequestsTable.findFirst({
+        const request:
+          | typeof communityAccessRequestsTable.$inferSelect
+          | undefined = await db.query.communityAccessRequestsTable.findFirst({
           where: and(
             eq(communityAccessRequestsTable.communityId, communityId),
             eq(communityAccessRequestsTable.requesterId, signup.userId)
           )
         })
         assert.ok(request)
-        const selfApproval = await context.request.post(
+        const selfApproval: APIResponse = await context.request.post(
           `${base}/api/trpc/communities.reviewAccessRequest`,
           { data: { id: request.id, approve: true } }
         )

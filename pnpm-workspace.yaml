@@ -5,6 +5,7 @@ allowBuilds:
   unrs-resolver: true
 # pnpm 11 reads overrides here; the package.json "pnpm" field is ignored.
 overrides:
-  postcss: 8.5.22
-  sharp: 0.35.3
+  postcss: 8.5.34
+  'postcss-selector-parser@6': 6.1.6
+  sharp: 0.35.6
   'yaml@1': 1.10.3

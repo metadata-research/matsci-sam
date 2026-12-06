@@ -15,7 +15,7 @@ import {
 } from "@/lib/term-drafts"
 import { revalidatePublicDefinition } from "@/lib/revalidate-public-definition"
 
-const identity = z.object({ id: z.string().uuid() })
+const identity = z.object({ id: z.string().guid() })
 const versioned = identity.extend({
   expectedVersion: z.number().int().positive()
 })
@@ -58,7 +58,7 @@ export const termDraftsRouter = createTRPCRouter({
   update: privateProcedure
     .input(
       versioned.extend({
-        mutationId: z.string().uuid(),
+        mutationId: z.string().guid(),
         payload: termDraftPayloadSchema
       })
     )
