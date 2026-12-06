@@ -68,7 +68,7 @@ When a limit message appears, wait until earlier publications fall outside that
 time window before trying again. Creating or restoring a revision does not
 count as a new definition. An example included when publishing a definition is part
 of that definition submission. File uploads have separate
-[size and pending-file limits](/docs/files-and-examples).
+[size limits and limits on pending files](/docs/files-and-examples).
 
 Submitting the same contribution again within 60 seconds may produce
 "This contribution was just submitted. Refresh the page to see it before trying
