@@ -1,24 +1,37 @@
-# MatCore source installation
+# MatCore source data
 
-The preserved MatCore standard text is not included in this repository or in
-the application build. Reviewed source artifacts and manifests are kept in
-protected storage outside the checkout and installed into the host database.
-Each installation grants one members-only community access to that source
-version. Enabling workspace tools does not grant source access.
+This directory contains no MatCore source files. The text of the Material Core
+Standard (MatCore) is not distributed with this repository or with the
+application build, and the license of this repository does not cover it. An
+administrator installs a release of the standard into the database of a host
+from files kept outside the repository and grants a members-only community
+access to that release. A community without a granted release shows an empty
+MatCore catalog.
 
-The reviewed 0.3.0 source was retrieved from
-[MatCore](https://matcore.org/standard-document-content.html) on 23 October 2026.
-Its artifact SHA-256 is
-`c8ff435591a5535dfb7acb4d24fd810db378e84d95fbf8c6b6e19e746e876689`.
-Attribution is to the MatCore working groups, *Material Core Standard
-(MatCore)*, 0.3.0. A license for the website text has not been verified. Private
-installation is not a statement about permission to republish the source.
+## Supported releases
 
-The parser takes explicit input and output paths outside the repository. See
-`python3 scripts/build-matcore-standard.py --help` for its arguments. It checks
-the reviewed artifact hash. The installer verifies the manifest, original
-artifact hash, administrator identity and private destination. It rehearses
-inside a rolled-back transaction unless `--apply` is specified.
+| Version | Source artifact                                                                                             | SHA-256                                                            |
+| ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 0.3.0   | HTML page from [matcore.org](https://matcore.org/standard-document-content.html), retrieved 23 October 2026 | `c8ff435591a5535dfb7acb4d24fd810db378e84d95fbf8c6b6e19e746e876689` |
+| 0.5.0   | PDF supplied privately and labelled MatCore v0.5.0                                                          | `2a1846512c2bac7982f5b445113a31bdb1dff9fc324ff6b9cb077654584ff0b7` |
+
+The source is attributed to the MatCore working groups, _Material Core Standard
+(MatCore)_, with the version number of the release.
+
+## Building a manifest
+
+A manifest is a JSON inventory of the profiles and fields in one release. Each
+parser accepts only the artifact with the SHA-256 listed above.
+
+| Release | Parser                                  | Requirements                                                  |
+| ------- | --------------------------------------- | ------------------------------------------------------------- |
+| 0.3.0   | `scripts/build-matcore-standard.py`     | Python standard library                                       |
+| 0.5.0   | `scripts/build-matcore-standard-pdf.py` | Poppler `pdftotext` and the 0.3.0 HTML artifact as a baseline |
+
+Run either parser with `--help` for its arguments. With `--check`, the parser
+compares an existing manifest with the artifact and writes nothing.
+
+## Installing a release
 
 ```sh
 pnpm source:install-matcore \
@@ -27,14 +40,20 @@ pnpm source:install-matcore \
   --vocabulary COMMUNITY_SLUG --actor ADMIN_ID
 ```
 
-Existing release IDs, source IDs, attribution and stored baseline hashes are
-immutable. Reinstalling an identical version is a no-op. A conflicting version
-fails instead of changing existing drafts or provenance. Catalog browsing
-creates no database rows. Missing installation produces an empty catalog.
+The installer requires absolute paths to private regular files outside the
+repository. Release 0.5.0 also requires `--baseline-artifact` with the path of
+the 0.3.0 HTML artifact. The installer checks the artifact hash against the
+manifest, rebuilds the manifest with the parser, and requires a site
+administrator as the actor and a members-only community as the destination.
+Without `--apply`, the installation runs in a transaction that is rolled back,
+and the command prints the result.
 
-Tests use invented text and a distinct source identity. Do not add real source
-text to fixtures, screenshots, generated reports or CI artifacts. The old 2025
-reference catalog retains its separate identifiers.
+An installed release is not modified by a later installation. Installing the
+same release again adds only the grant for the named community. A manifest that
+differs from the installed release of the same version is rejected, and the
+database is unchanged.
 
-Follow the [deployment checklist](../../docs/technical/matcore-deployment.md)
-for protected transfer, installation and preservation checks on each host.
+The tests use invented source text. Contributions to this repository must not
+include MatCore source text in fixtures, screenshots, or test output. The
+[MatCore deployment checklist](../../docs/technical/matcore-deployment.md)
+describes installation on a host.
