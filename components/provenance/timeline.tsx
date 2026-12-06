@@ -45,7 +45,15 @@ const KIND: Record<ProvEvent["kind"], { icon: LucideIcon; color: string }> = {
   "example-unfeatured": { icon: UndoIcon, color: "text-muted-foreground" }
 }
 
-export const ProvenanceTimeline = ({ events }: { events: ProvEvent[] }) => (
+// A page other than the provenance page passes `anchorBase`, the provenance
+// page path, so fragment links still reach the evidence they name.
+export const ProvenanceTimeline = ({
+  events,
+  anchorBase = ""
+}: {
+  events: ProvEvent[]
+  anchorBase?: string
+}) => (
   <ol className="relative border-l ml-3 space-y-6">
     {events.map((event) => {
       const { icon: Icon, color } = KIND[event.kind]
@@ -110,7 +118,11 @@ export const ProvenanceTimeline = ({ events }: { events: ProvEvent[] }) => (
           )}
           {event.href && (
             <Link
-              href={event.href}
+              href={
+                event.href.startsWith("#")
+                  ? anchorBase + event.href
+                  : event.href
+              }
               className="mt-2 inline-block text-sm text-primary underline"
             >
               {event.kind.startsWith("example-")
