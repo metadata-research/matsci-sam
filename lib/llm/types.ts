@@ -17,6 +17,7 @@ export type InferenceMetadata = {
   profile: string
   model: string
   configHash: string
+  maxOutputTokens?: number
   responseModel?: string
   responseId?: string
   toolEvidence?: { type: string; tool?: string; requestId?: string }[]
@@ -74,6 +75,9 @@ export const inferenceProperties = (
         inferenceProvider: value.provider,
         inferenceProfile: value.profile,
         inferenceConfigHash: value.configHash,
+        ...(value.maxOutputTokens !== undefined
+          ? { inferenceMaxOutputTokens: String(value.maxOutputTokens) }
+          : {}),
         ...(value.responseId ? { inferenceResponseId: value.responseId } : {}),
         ...(value.toolEvidence?.length
           ? { inferenceToolEvidence: JSON.stringify(value.toolEvidence) }
