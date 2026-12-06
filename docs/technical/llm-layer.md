@@ -35,6 +35,19 @@ the OpenAI API receive a JSON schema derived from Zod. Agent One receives
 instructions in plain text. The adapter wraps its answer in the internal
 `definition` field before local validation.
 
+Successful Ollama and OpenAI-compatible requests retain the output token limit
+sent to the provider. The provenance graph exposes it as
+`matsci:inferenceMaxOutputTokens`. Older records and providers that leave
+this setting to the service omit the field.
+
+To cite discussion in a revision request, include the comment IRI from the
+term provenance export in angle brackets in the feedback. When it identifies a
+visible comment on the source revision, the graph links the feedback entity
+to that comment with `dcterms:references`. The user message contains the
+citation exactly as supplied. The comment body enters the prompt only if the
+contributor includes it. Each visible comment has a `prov:generatedAtTime`
+from its stored posting time.
+
 Public definition requests resolve their assistant through
 `lib/definition-assistants.ts` and pass that configuration and the authenticated
 account ID to `generateForUser` in `lib/llm/user-generation.ts`. It reserves a
