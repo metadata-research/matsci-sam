@@ -3224,6 +3224,74 @@ export const termDraftFilesTable = pgTable(
   ]
 )
 
+// --- COMMUNITY METADATA FIELDS ---
+// A community's own record fields, such as the columns of a lab run sheet.
+// Each one is published at /communities/<slug>/metadata#<key> and can be the
+// object of describesMetadataField or usedAsValueFor. A field is retired, not
+// deleted, because published assertions may still name it.
+export const communityMetadataFieldDatatypes = [
+  "decimal",
+  "integer",
+  "string",
+  "dateTime",
+  "boolean"
+] as const
+export type CommunityMetadataFieldDatatype =
+  (typeof communityMetadataFieldDatatypes)[number]
+export const communityMetadataFieldsTable = pgTable(
+  "communityMetadataFields",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    communityId: integer()
+      .references(() => communitiesTable.id)
+      .notNull(),
+    // The name the community's records use, kept verbatim as the IRI fragment.
+    key: text().notNull(),
+    label: text().notNull(),
+    description: text(),
+    datatype: text().$type<CommunityMetadataFieldDatatype>().notNull(),
+    // A UCUM code, such as Cel for degrees Celsius.
+    unit: text(),
+    createdById: integer()
+      .references(() => usersTable.id)
+      .notNull(),
+    createdAt: timestamp({ mode: "string", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    retiredAt: timestamp({ mode: "string", withTimezone: true }),
+    retiredById: integer().references(() => usersTable.id)
+  },
+  (t) => [
+    unique("community_metadata_field_key").on(t.communityId, t.key),
+    check(
+      "community_metadata_field_key_shape",
+      sql`${t.key} ~ '^[A-Za-z_][A-Za-z0-9_.-]{0,127}$'`
+    ),
+    check(
+      "community_metadata_field_label",
+      sql`btrim(${t.label}) <> '' AND char_length(${t.label}) <= 200`
+    ),
+    check(
+      "community_metadata_field_description",
+      sql`${t.description} IS NULL OR char_length(${t.description}) <= 2000`
+    ),
+    check(
+      "community_metadata_field_datatype",
+      sql`${t.datatype} IN ('decimal', 'integer', 'string', 'dateTime', 'boolean')`
+    ),
+    check(
+      "community_metadata_field_unit",
+      sql`${t.unit} IS NULL OR ${t.unit} ~ '^[!-~]{1,64}$'`
+    ),
+    check(
+      "community_metadata_field_retirement_pair",
+      sql`(${t.retiredAt} IS NULL) = (${t.retiredById} IS NULL)`
+    )
+  ]
+)
+export type CommunityMetadataField =
+  typeof communityMetadataFieldsTable.$inferSelect
+
 // --- DICTIONARY METADATA ASSERTIONS ---
 // These describe a dictionary entry or one exact definition revision. They
 // never capture a dataset's field values. Source attestations and contributors
@@ -3787,112 +3855,264 @@ export const vocabularyWorkspaceSettingsTable = pgTable(
 )
 
 // Review rounds retain exact targets and response meanings independently of surveys.
-export const communityReviewRoundsTable = pgTable("communityReviewRounds", {
-  id: uuid().primaryKey(),
-  communityId: integer().notNull().references(() => communitiesTable.id),
-  name: text().notNull(),
-  area: text(),
-  datasetExercise: jsonb().$type<import("../lib/community-review-exercise-types").ReviewExerciseConfig>(),
-  style: text().$type<import("../lib/community-review-types").ReviewStyle>().notNull(),
-  createdById: integer().notNull().references(() => usersTable.id),
-  createdAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow(),
-  closedAt: timestamp({ mode: "string", withTimezone: true })
-}, t => [index("community_review_round_scope").on(t.communityId, t.createdAt),
-  check("community_review_style", sql.raw('"style" IN (\'assessment\', \'up_down\')'))])
+export const communityReviewRoundsTable = pgTable(
+  "communityReviewRounds",
+  {
+    id: uuid().primaryKey(),
+    communityId: integer()
+      .notNull()
+      .references(() => communitiesTable.id),
+    name: text().notNull(),
+    area: text(),
+    datasetExercise:
+      jsonb().$type<
+        import("../lib/community-review-exercise-types").ReviewExerciseConfig
+      >(),
+    style: text()
+      .$type<import("../lib/community-review-types").ReviewStyle>()
+      .notNull(),
+    createdById: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    createdAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    closedAt: timestamp({ mode: "string", withTimezone: true })
+  },
+  (t) => [
+    index("community_review_round_scope").on(t.communityId, t.createdAt),
+    check(
+      "community_review_style",
+      sql.raw("\"style\" IN ('assessment', 'up_down')")
+    )
+  ]
+)
 
-export const communityReviewItemsTable = pgTable("communityReviewItems", {
-  id: uuid().primaryKey(),
-  roundId: uuid().notNull().references(() => communityReviewRoundsTable.id),
-  position: integer().notNull(),
-  kind: text().$type<import("../lib/community-review-types").ReviewKind>().notNull(),
-  sourceOccurrenceId: text().references(() => matcoreSourceOccurrencesTable.id),
-  proposalRevisionId: uuid().references(() => matcoreSpecRevisionsTable.id),
-  definitionRevisionId: integer().references(() => definitionRevisionsTable.id),
-  snapshot: jsonb().$type<import("../lib/community-review-types").ReviewSnapshot>().notNull(),
-  preset: jsonb().$type<import("../lib/community-review-types").ReviewPreset>().notNull()
-}, t => [
-  unique("community_review_item_position").on(t.roundId, t.position),
-  unique("community_review_source_once").on(t.roundId, t.sourceOccurrenceId),
-  unique("community_review_proposal_once").on(t.roundId, t.proposalRevisionId),
-  unique("community_review_definition_once").on(t.roundId, t.definitionRevisionId),
-  check("community_review_target", sql.raw('("kind"=\'reference\' AND "sourceOccurrenceId" IS NOT NULL AND "proposalRevisionId" IS NULL AND "definitionRevisionId" IS NULL) OR ("kind"=\'proposal\' AND "sourceOccurrenceId" IS NULL AND "proposalRevisionId" IS NOT NULL AND "definitionRevisionId" IS NULL) OR ("kind"=\'definition\' AND "sourceOccurrenceId" IS NULL AND "proposalRevisionId" IS NULL AND "definitionRevisionId" IS NOT NULL)'))
-])
+export const communityReviewItemsTable = pgTable(
+  "communityReviewItems",
+  {
+    id: uuid().primaryKey(),
+    roundId: uuid()
+      .notNull()
+      .references(() => communityReviewRoundsTable.id),
+    position: integer().notNull(),
+    kind: text()
+      .$type<import("../lib/community-review-types").ReviewKind>()
+      .notNull(),
+    sourceOccurrenceId: text().references(
+      () => matcoreSourceOccurrencesTable.id
+    ),
+    proposalRevisionId: uuid().references(() => matcoreSpecRevisionsTable.id),
+    definitionRevisionId: integer().references(
+      () => definitionRevisionsTable.id
+    ),
+    snapshot: jsonb()
+      .$type<import("../lib/community-review-types").ReviewSnapshot>()
+      .notNull(),
+    preset: jsonb()
+      .$type<import("../lib/community-review-types").ReviewPreset>()
+      .notNull()
+  },
+  (t) => [
+    unique("community_review_item_position").on(t.roundId, t.position),
+    unique("community_review_source_once").on(t.roundId, t.sourceOccurrenceId),
+    unique("community_review_proposal_once").on(
+      t.roundId,
+      t.proposalRevisionId
+    ),
+    unique("community_review_definition_once").on(
+      t.roundId,
+      t.definitionRevisionId
+    ),
+    check(
+      "community_review_target",
+      sql.raw(
+        '("kind"=\'reference\' AND "sourceOccurrenceId" IS NOT NULL AND "proposalRevisionId" IS NULL AND "definitionRevisionId" IS NULL) OR ("kind"=\'proposal\' AND "sourceOccurrenceId" IS NULL AND "proposalRevisionId" IS NOT NULL AND "definitionRevisionId" IS NULL) OR ("kind"=\'definition\' AND "sourceOccurrenceId" IS NULL AND "proposalRevisionId" IS NULL AND "definitionRevisionId" IS NOT NULL)'
+      )
+    )
+  ]
+)
 
-export const communityReviewResponsesTable = pgTable("communityReviewResponses", {
-  itemId: uuid().notNull().references(() => communityReviewItemsTable.id),
-  userId: integer().notNull().references(() => usersTable.id),
-  response: text().$type<import("../lib/community-review-types").ReviewResponse>(),
-  comment: text().notNull().default(""),
-  datasetExerciseRevisionId: uuid().references((): AnyPgColumn => communityReviewExerciseEventsTable.id),
-  version: integer().notNull(),
-  updatedAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow()
-}, t => [primaryKey({ columns: [t.itemId, t.userId] }),
-  index("community_review_responder").on(t.userId),
-  check("community_review_response", sql.raw('"response" IS NULL OR "response" IN (\'support\', \'revise\', \'unsure\')')),
-  check("community_review_response_version", sql.raw('"version" > 0')),
-  check("community_review_comment_size", sql.raw('length("comment") <= 4000'))])
+export const communityReviewResponsesTable = pgTable(
+  "communityReviewResponses",
+  {
+    itemId: uuid()
+      .notNull()
+      .references(() => communityReviewItemsTable.id),
+    userId: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    response:
+      text().$type<import("../lib/community-review-types").ReviewResponse>(),
+    comment: text().notNull().default(""),
+    datasetExerciseRevisionId: uuid().references(
+      (): AnyPgColumn => communityReviewExerciseEventsTable.id
+    ),
+    version: integer().notNull(),
+    updatedAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    primaryKey({ columns: [t.itemId, t.userId] }),
+    index("community_review_responder").on(t.userId),
+    check(
+      "community_review_response",
+      sql.raw(
+        "\"response\" IS NULL OR \"response\" IN ('support', 'revise', 'unsure')"
+      )
+    ),
+    check("community_review_response_version", sql.raw('"version" > 0')),
+    check("community_review_comment_size", sql.raw('length("comment") <= 4000'))
+  ]
+)
 
-export const communityReviewEventsTable = pgTable("communityReviewEvents", {
-  id: uuid().primaryKey(),
-  itemId: uuid().notNull().references(() => communityReviewItemsTable.id),
-  userId: integer().notNull().references(() => usersTable.id),
-  mutationId: uuid().notNull(),
-  inputHash: text().notNull(),
-  response: text().$type<import("../lib/community-review-types").ReviewResponse>(),
-  comment: text().notNull(),
-  datasetExerciseRevisionId: uuid().references((): AnyPgColumn => communityReviewExerciseEventsTable.id),
-  version: integer().notNull(),
-  createdAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow()
-}, t => [unique("community_review_mutation_once").on(t.userId, t.mutationId),
-  unique("community_review_event_version").on(t.itemId, t.userId, t.version)])
+export const communityReviewEventsTable = pgTable(
+  "communityReviewEvents",
+  {
+    id: uuid().primaryKey(),
+    itemId: uuid()
+      .notNull()
+      .references(() => communityReviewItemsTable.id),
+    userId: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    mutationId: uuid().notNull(),
+    inputHash: text().notNull(),
+    response:
+      text().$type<import("../lib/community-review-types").ReviewResponse>(),
+    comment: text().notNull(),
+    datasetExerciseRevisionId: uuid().references(
+      (): AnyPgColumn => communityReviewExerciseEventsTable.id
+    ),
+    version: integer().notNull(),
+    createdAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    unique("community_review_mutation_once").on(t.userId, t.mutationId),
+    unique("community_review_event_version").on(t.itemId, t.userId, t.version)
+  ]
+)
 
 // Exercise revisions are append-only. A field response pins the revision the
 // contributor had saved at that time, even if they later revise their dataset.
-export const communityReviewExerciseEventsTable = pgTable("communityReviewExerciseEvents", {
-  id: uuid().primaryKey(),
-  roundId: uuid().notNull().references(() => communityReviewRoundsTable.id),
-  userId: integer().notNull().references(() => usersTable.id),
-  mutationId: uuid().notNull(),
-  inputHash: text().notNull(),
-  payload: jsonb().$type<import("../lib/community-review-exercise-types").ReviewExercisePayload>().notNull(),
-  xmlStatus: text().$type<import("../lib/community-review-exercise-types").ReviewExerciseXmlStatus>().notNull(),
-  version: integer().notNull(),
-  createdAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow()
-}, t => [
-  unique("community_review_exercise_mutation_once").on(t.userId, t.mutationId),
-  unique("community_review_exercise_event_version").on(t.roundId, t.userId, t.version),
-  unique("community_review_exercise_event_identity").on(t.id, t.roundId, t.userId, t.version),
-  check("community_review_exercise_version", sql.raw('"version" > 0')),
-  check("community_review_exercise_xml_status", sql.raw('"xmlStatus" IN (\'empty\', \'template\', \'well_formed\')')),
-  check("community_review_exercise_payload_size", sql.raw('octet_length("payload"::text) <= 1500000'))
-])
+export const communityReviewExerciseEventsTable = pgTable(
+  "communityReviewExerciseEvents",
+  {
+    id: uuid().primaryKey(),
+    roundId: uuid()
+      .notNull()
+      .references(() => communityReviewRoundsTable.id),
+    userId: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    mutationId: uuid().notNull(),
+    inputHash: text().notNull(),
+    payload: jsonb()
+      .$type<
+        import("../lib/community-review-exercise-types").ReviewExercisePayload
+      >()
+      .notNull(),
+    xmlStatus: text()
+      .$type<
+        import("../lib/community-review-exercise-types").ReviewExerciseXmlStatus
+      >()
+      .notNull(),
+    version: integer().notNull(),
+    createdAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    unique("community_review_exercise_mutation_once").on(
+      t.userId,
+      t.mutationId
+    ),
+    unique("community_review_exercise_event_version").on(
+      t.roundId,
+      t.userId,
+      t.version
+    ),
+    unique("community_review_exercise_event_identity").on(
+      t.id,
+      t.roundId,
+      t.userId,
+      t.version
+    ),
+    check("community_review_exercise_version", sql.raw('"version" > 0')),
+    check(
+      "community_review_exercise_xml_status",
+      sql.raw("\"xmlStatus\" IN ('empty', 'template', 'well_formed')")
+    ),
+    check(
+      "community_review_exercise_payload_size",
+      sql.raw('octet_length("payload"::text) <= 1500000')
+    )
+  ]
+)
 
-export const communityReviewExercisesTable = pgTable("communityReviewExercises", {
-  roundId: uuid().notNull().references(() => communityReviewRoundsTable.id),
-  userId: integer().notNull().references(() => usersTable.id),
-  revisionId: uuid().notNull(),
-  version: integer().notNull(),
-  updatedAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow()
-}, t => [
-  primaryKey({ columns: [t.roundId, t.userId] }),
-  foreignKey({
-    name: "community_review_exercise_current_revision",
-    columns: [t.revisionId, t.roundId, t.userId, t.version],
-    foreignColumns: [communityReviewExerciseEventsTable.id, communityReviewExerciseEventsTable.roundId, communityReviewExerciseEventsTable.userId, communityReviewExerciseEventsTable.version]
-  })
-])
+export const communityReviewExercisesTable = pgTable(
+  "communityReviewExercises",
+  {
+    roundId: uuid()
+      .notNull()
+      .references(() => communityReviewRoundsTable.id),
+    userId: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    revisionId: uuid().notNull(),
+    version: integer().notNull(),
+    updatedAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    primaryKey({ columns: [t.roundId, t.userId] }),
+    foreignKey({
+      name: "community_review_exercise_current_revision",
+      columns: [t.revisionId, t.roundId, t.userId, t.version],
+      foreignColumns: [
+        communityReviewExerciseEventsTable.id,
+        communityReviewExerciseEventsTable.roundId,
+        communityReviewExerciseEventsTable.userId,
+        communityReviewExerciseEventsTable.version
+      ]
+    })
+  ]
+)
 
-export const communityReviewInvitationsTable = pgTable("communityReviewInvitations", {
-  id: uuid().primaryKey(),
-  roundId: uuid().notNull().references(() => communityReviewRoundsTable.id),
-  tokenHash: text().notNull().unique(),
-  createdById: integer().notNull().references(() => usersTable.id),
-  createdAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp({ mode: "string", withTimezone: true }).notNull(),
-  revokedAt: timestamp({ mode: "string", withTimezone: true })
-})
-export const communityReviewAdmissionsTable = pgTable("communityReviewAdmissions", {
-  invitationId: uuid().notNull().references(() => communityReviewInvitationsTable.id),
-  userId: integer().notNull().references(() => usersTable.id),
-  createdAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow()
-}, t => [primaryKey({ columns: [t.invitationId, t.userId] })])
+export const communityReviewInvitationsTable = pgTable(
+  "communityReviewInvitations",
+  {
+    id: uuid().primaryKey(),
+    roundId: uuid()
+      .notNull()
+      .references(() => communityReviewRoundsTable.id),
+    tokenHash: text().notNull().unique(),
+    createdById: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    createdAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp({ mode: "string", withTimezone: true }).notNull(),
+    revokedAt: timestamp({ mode: "string", withTimezone: true })
+  }
+)
+export const communityReviewAdmissionsTable = pgTable(
+  "communityReviewAdmissions",
+  {
+    invitationId: uuid()
+      .notNull()
+      .references(() => communityReviewInvitationsTable.id),
+    userId: integer()
+      .notNull()
+      .references(() => usersTable.id),
+    createdAt: timestamp({ mode: "string", withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [primaryKey({ columns: [t.invitationId, t.userId] })]
+)
