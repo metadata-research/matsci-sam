@@ -23,8 +23,8 @@ import { wolframRequestFromEndpoint } from "./wolfram-reference-provider"
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 export const referenceSelectionSchema = z
   .object({
-    lookupId: z.string().uuid(),
-    citedReferenceIds: z.array(z.string().uuid()).max(5)
+    lookupId: z.string().guid(),
+    citedReferenceIds: z.array(z.string().guid()).max(5)
   })
   .strict()
 export type ReferenceSelection = z.infer<typeof referenceSelectionSchema>
@@ -42,7 +42,7 @@ export const referenceSelectionsSchema = z
     "Duplicate lookup selection"
   )
 export const modelReferenceIdsSchema = z
-  .array(z.string().uuid())
+  .array(z.string().guid())
   .max(MODEL_REFERENCE_LIMIT)
   .default([])
 

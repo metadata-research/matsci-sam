@@ -51,7 +51,7 @@ export default async function AddTermPage({
   const draftParam = Array.isArray(requestedDraft)
     ? requestedDraft[0]
     : requestedDraft
-  const draftId = z.string().uuid().safeParse(draftParam).success
+  const draftId = z.string().guid().safeParse(draftParam).success
     ? draftParam
     : undefined
   const setupReturnTo =

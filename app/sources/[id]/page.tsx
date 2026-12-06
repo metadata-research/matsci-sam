@@ -16,7 +16,7 @@ export default async function SourcePage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  if (!z.string().uuid().safeParse(id).success) notFound()
+  if (!z.string().guid().safeParse(id).success) notFound()
   const session = await getSession()
   const inspected = await inspectSourceDocument(id, session.id).catch(
     () => null

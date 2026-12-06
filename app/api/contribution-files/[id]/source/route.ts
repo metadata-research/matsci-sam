@@ -14,13 +14,13 @@ type Context = { params: Promise<{ id: string }> }
 const bodySchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("check"),
-    extractionId: z.string().uuid(),
+    extractionId: z.string().guid(),
     aliases: z.array(z.string().trim().min(1).max(200)).max(20).default([])
   }),
   z.object({ action: z.literal("ocr") }),
   z.object({
     action: z.literal("correct"),
-    extractionId: z.string().uuid(),
+    extractionId: z.string().guid(),
     text: z.string().min(1).max(200000)
   })
 ])
@@ -42,10 +42,10 @@ function failure(error: unknown) {
 }
 export async function GET(request: Request, context: Context) {
   const { id } = await context.params
-  if (!z.string().uuid().safeParse(id).success)
+  if (!z.string().guid().safeParse(id).success)
     return new Response("Not found", { status: 404 })
   const checkId = new URL(request.url).searchParams.get("checkId") ?? undefined
-  if (checkId && !z.string().uuid().safeParse(checkId).success)
+  if (checkId && !z.string().guid().safeParse(checkId).success)
     return new Response("Not found", { status: 404 })
   try {
     return Response.json(
@@ -66,7 +66,7 @@ export async function POST(request: Request, context: Context) {
       { status: 401 }
     )
   const { id } = await context.params
-  if (!z.string().uuid().safeParse(id).success)
+  if (!z.string().guid().safeParse(id).success)
     return new Response("Not found", { status: 404 })
   let input: z.infer<typeof bodySchema>
   try {

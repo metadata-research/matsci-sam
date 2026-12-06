@@ -21,7 +21,7 @@ import {
 import { revalidatePublicDefinition } from "@/lib/revalidate-public-definition"
 
 const privateProcedure = authenticatedProcedure.meta({ marksGraphs: false })
-const identity = z.object({ id: z.string().uuid() })
+const identity = z.object({ id: z.string().guid() })
 export const importDraftsRouter = createTRPCRouter({
   preview: privateProcedure
     .input(importDraftInputSchema)
@@ -29,7 +29,7 @@ export const importDraftsRouter = createTRPCRouter({
   create: privateProcedure
     .input(
       importDraftInputSchema.extend({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         name: z.string().trim().max(200).optional(),
         expectedOwnerId: z.number().int().positive(),
         selectedRowIds: z.array(z.string().min(1).max(200)).min(1).max(50)
@@ -78,7 +78,7 @@ export const importDraftsRouter = createTRPCRouter({
       db.transaction((tx) => reviewImportDrafts(tx, input, ctx.userId))
     ),
   publish: contributorProcedure
-    .input(identity.extend({ reviewToken: z.string().uuid() }))
+    .input(identity.extend({ reviewToken: z.string().guid() }))
     .mutation(async ({ ctx, input }) => {
       const result = await db
         .transaction((tx) => publishImportDrafts(tx, input, ctx.userId))
