@@ -26,7 +26,7 @@ to preview its own parents, and **Back to the match** to return.
 On small screens these panels appear below the form. Select **View reference
 definitions ↓** in Advanced to jump to them.
 
-Use [Usage & metadata](/docs/term-metadata#advanced-view) to propose a link
+Use [Usage & metadata](/docs/term-metadata#sources-and-ontology-context) to propose a link
 to a related concept and submit it for review.
 
 Contribution dialogs for existing terms use a compact reference workspace.

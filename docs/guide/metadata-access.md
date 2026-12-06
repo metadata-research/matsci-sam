@@ -9,8 +9,9 @@ administrators.
 
 Open a term and select **Advanced** under **View**. **SKOS** downloads its
 current vocabulary description. **JSON-LD** provides the same description in
-another data format. Open **Provenance** for its contribution history and
-history downloads.
+another data format. Open **Provenance** for its contribution history. The **PROV-O Turtle**
+download of a term also describes the term as a SKOS concept with its
+preferred label and current definitions, so the file can be read on its own.
 
 Choose a definition or revision page when you need one candidate or exact
 text. The [identifier guide](/docs/identifiers) explains these citation
@@ -20,14 +21,15 @@ For a larger download, use [all vocabularies](/vocabulary.ttl),
 [tags and collections](/tags.ttl), or the [combined dataset](/dataset.ttl).
 The combined download includes vocabulary, classification, and the preliminary
 2025 MatCore field specifications. Histories are available separately through
-provenance. The later versioned MatCore catalog, independent field proposals and
-community releases are not yet included in those RDF exports. See
+provenance. The versioned MatCore catalog, independent field proposals and
+community releases are not included in those RDF exports. See
 [Metadata fields and MatCore](/docs/matcore-workflow#download-an-xml-template)
 for XML templates and individual proposal specifications.
 
 ## Metadata on dictionary entries
 
-Select **Usage & metadata** on a term to read or contribute descriptions of its use.
+Select **Usage & metadata** in the Advanced view of a term to read or contribute
+descriptions of its use.
 [Term metadata](/docs/term-metadata) explains scope, field associations,
 optional evidence, and review. The [field catalog](/metadata/fields) and
 [examples](/metadata/examples) explain the available fields.
