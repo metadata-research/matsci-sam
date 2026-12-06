@@ -12,6 +12,11 @@ export const reviewExerciseOptionsSchema = z
       ),
     sourceDocumentUrl: z
       .string()
+      // Zod 4 trims surrounding whitespace in url(). Reject it here instead.
+      .regex(
+        /^[^\u0000-\u0020\u007f]*$/,
+        "Use an HTTPS document link without embedded credentials or spaces."
+      )
       .url()
       .max(2000)
       .refine((url) => {
@@ -54,10 +59,10 @@ export type ReviewExerciseXmlStatus = "empty" | "template" | "well_formed"
 
 export const saveReviewExerciseSchema = z
   .object({
-    roundId: z.string().uuid(),
+    roundId: z.string().guid(),
     payload: reviewExercisePayloadSchema,
     expectedVersion: z.number().int().nonnegative(),
-    mutationId: z.string().uuid()
+    mutationId: z.string().guid()
   })
   .strict()
 

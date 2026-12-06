@@ -30,7 +30,7 @@ export const termMetadataRouter = createTRPCRouter({
     }),
   retract: authenticatedProcedure
     .meta({ marksGraphs: false })
-    .input(z.object({ id: z.string().uuid() }))
+    .input(z.object({ id: z.string().guid() }))
     .mutation(async ({ input, ctx }) => {
       const row = await retractTermMetadata(ctx.userId, input.id)
       if (row.status === "accepted") markGraphsDirty()
@@ -40,7 +40,7 @@ export const termMetadataRouter = createTRPCRouter({
     .meta({ marksGraphs: false })
     .input(
       z.object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         decision: z.enum(["accept", "reject"])
       })
     )

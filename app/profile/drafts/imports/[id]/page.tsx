@@ -30,7 +30,7 @@ export default async function ImportDraftsPage({
     searchParams,
     getCurrentUser()
   ])
-  if (!z.string().uuid().safeParse(id).success) notFound()
+  if (!z.string().guid().safeParse(id).success) notFound()
   if (!user)
     redirect(
       authPathWithReturnTo(

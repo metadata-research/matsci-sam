@@ -68,7 +68,7 @@ export const importEvidenceSchema = z
           .object({
             key: z.string().min(1).max(100),
             decision: importDecisionSchema,
-            fileId: z.string().uuid().optional()
+            fileId: z.string().guid().optional()
           })
           .strict()
       )
@@ -90,7 +90,7 @@ export type ImportDraftInput = z.infer<typeof importDraftInputSchema>
 export const importDraftSelectionSchema = z
   .array(
     z.object({
-      id: z.string().uuid(),
+      id: z.string().guid(),
       expectedVersion: z.number().int().positive()
     })
   )
