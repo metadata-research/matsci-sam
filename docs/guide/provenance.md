@@ -1,13 +1,18 @@
 # Provenance
 
-Open a term, select **Advanced** under **View**, then **Provenance** to inspect
-its contribution graph and timeline. Select a graph node for details. Use a
-revision link to open the exact definition text recorded at that point.
+In the Simple view of a term, **How these definitions developed** lists each
+definition, comment, AI suggestion and revision recorded for the term, oldest
+first. **Open the provenance page** opens the full record. The provenance page
+also has Simple and Advanced views under **View**. Simple shows the timeline.
+Advanced adds the contribution graph, a **PROV-O Turtle** download of the graph,
+and the sources and AI assistance behind each revision. In Advanced, select a
+graph node for details. Use a revision link to open the exact definition text
+recorded at that point.
 
 For a revision linked to an accepted model draft, **Graph View** offers a
 **Publication** view of the draft, publication activity, and attributed people
 or models. A **Reuse** view is available if a later recorded generation used
-the published revision. Select the user-message node to read the submitted
+the published revision. Select the node of the user message to read the submitted
 text when it is available. **Full Graph** restores the term history.
 
 A new revision preserves earlier text of the same definition. An alternative
@@ -93,11 +98,11 @@ supports the exact revision to which it was attached. See
 
 ## Metadata history
 
-Open **Usage & metadata** from the term to inspect descriptions of its use. Each
-addition has a scope, author, and date, with optional source information.
-Accepted additions become visible to people with access to the term.
-Withdrawal removes a current description
-while preserving its history under **Metadata history** in Advanced view.
+Open **Usage & metadata** from the Advanced view of the term to inspect
+descriptions of its use. Each addition has a scope, author, and date, with
+optional source information. Accepted additions become visible to people with
+access to the term. Withdrawal removes a current description and keeps its
+history under **Metadata history**.
 
 A description attached to one revision stays with that text. A link to a
 related concept is a separate contribution with its own evidence and review.

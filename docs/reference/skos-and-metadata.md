@@ -44,7 +44,7 @@ A term can have several definitions. The **Default definition** reflects the
 ranking of those definitions. Each definition has its own current revision
 and retains its identity after a change in ranking.
 
-Exports retain the vote-derived `matsci:status` codes: `proposed` for net votes
+Exports retain the `matsci:status` codes derived from net votes: `proposed` for net votes
 of 1 or fewer, `community-reviewed` for 2–4, and `stable` for 5 or more.
 These codes describe vote thresholds, not independent review, community
 agreement or scientific validation. The interface displays the net vote count.
