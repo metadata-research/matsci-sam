@@ -181,6 +181,23 @@ explicitly join the community, including its private sections. It opens the
 selected review after joining. Choose an expiry of 1 to 30 days and revoke the
 link when registration ends. Signing in alone does not grant community access.
 
+## Record fields
+
+Record fields are the fields that the records of a community use, such as the
+columns of a run sheet. They are listed under **Record fields** in
+**More → About**. Each field has a name as it appears in the records, a label,
+a value type and optionally a unit and a description. The **Value type** is
+`decimal`, `integer`, `string`, `dateTime` or `boolean`. The **Unit (UCUM
+code)** is a code such as `Cel` or `mm`.
+
+Stewards and site administrators add a field under **Add a field** and select
+**Add field**. **Retire** removes a field from the list shown to members and
+keeps the statements that name it. A dictionary entry or one of its definitions
+is linked to a record field from the **Usage & metadata** page of the entry, as
+[Term metadata](/docs/term-metadata) describes. **Download as Turtle** provides
+the fields and the dictionary statements that describe them as one RDF
+document.
+
 ## Content access
 
 A community can share its content publicly or limit it to members. Its name

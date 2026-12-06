@@ -19,7 +19,9 @@ to your original destination or the homepage without changing accounts.
 
 No email is sent if the address has no account. The confirmation says **Check
 your email to sign in** and looks the same whether or not the address has an
-account. Select **Create an account** on that page if you are new. Your
+account. The site also limits the number of links requested from one network
+address in an hour. A request over that limit receives the same confirmation
+and no email, so wait before requesting another link. Select **Create an account** on that page if you are new. Your
 invitation, survey or term destination is retained.
 
 ## Create an account
