@@ -12,7 +12,7 @@ recorded at that point.
 For a revision linked to an accepted model draft, **Graph View** offers a
 **Publication** view of the draft, publication activity, and attributed people
 or models. A **Reuse** view is available if a later recorded generation used
-the published revision. Select the user-message node to read the submitted
+the published revision. Select the node of the user message to read the submitted
 text when it is available. **Full Graph** restores the term history.
 
 A new revision preserves earlier text of the same definition. An alternative
