@@ -7,57 +7,46 @@
 | Metadata consumer      | [Technical reference](reference/index.md)      | `reference/`  | `/docs/reference` |
 | Developer              | [Technical documentation](technical/README.md) | `technical/`  | Repository only   |
 
-The application renders Markdown through `lib/docs.ts`. `app/docs/shell.tsx`
-provides grouped navigation. Guide articles retain `/docs/{slug}` URLs,
-and reference articles use `/docs/reference/{slug}`.
-
-The website labels this area **Help & Guides**. Implementation notes remain in
-the repository.
+The application renders the Markdown in `quickstart/`, `guide/` and `reference/`
+with `lib/docs.ts` and lists the pages in grouped navigation from
+`app/docs/shell.tsx`. Guide articles are at `/docs/{slug}` and reference
+articles at `/docs/reference/{slug}`. The website labels this area
+**Help & Guides**. The technical documentation is not published on the website.
 
 ## Editing
 
-Write task instructions in the guide, metadata semantics in the reference,
-and implementation contracts in technical notes. Link to the detailed
-explanation from other pages. Keep rollout receipts and design discussions
-out of reader documentation.
+The guide contains task instructions, the reference describes metadata
+semantics, and the technical documentation describes code, data and maintenance
+procedures. Explain a topic once and link to that explanation from other pages.
+Instructions for a particular study belong on the page of that study.
 
-Describe recurring tasks. Put instructions for a particular study on its
-study page, and keep one-time data repairs and past rounds out of general guides.
+Documentation and interface text, including labels, helper text, notifications
+and error messages, follow these rules.
 
-Write from the perspective of the people contributing to and maintaining the
-project. Describe what the application does and what a reader needs to do. Use a
-neutral voice or "we" for a shared project decision. Name an individual when
-their account or responsibility affects the procedure.
-Avoid progress reports, commentary about the quality of past work, and
-references to private drafting notes.
+- Describe what the application does and what the reader needs to do, with the
+  action first and the exact labels of controls.
+- Use straight quotes and apostrophes and write complete sentences. Prose
+  contains no em dashes or semicolons, and colons appear only in labels,
+  definitions and lists.
+- Use established terms in place of invented compounds, and literal verbs for
+  what the software does.
+- Check statements about behavior against the code, schema and configuration,
+  and distinguish implemented behavior from proposed work.
+- Preserve published paths and heading anchors, and check local links, images
+  and heading IDs after reorganizing a page.
 
-Apply these writing rules to documentation and interface text, including labels,
-helper text, notifications, and error messages. Use straight quotes and
-apostrophes. Write complete sentences without em dashes or semicolons in prose,
-and reserve colons for formal labels or definitions.
-Use established terms and rephrase invented compounds. Describe what the
-software does with literal verbs and put the main action first.
-
-State the action first, use exact control labels, and keep examples and
-limitations that affect a reader's decision. Distinguish implemented behavior
-from proposed work, and check implementation claims against the relevant
-code, schema, and configuration. Deployment details belong in the operations
-repository. Preserve published paths and heading anchors.
-
-The seven help sections in `guide/studies.md` also appear inside the study
-activity. Their IDs are selected by `lib/study-help.ts`. Run
-`pnpm test:surveys` after editing that page to check rendered excerpts and links.
-Check local links, images, and heading IDs after reorganizing any page.
+Seven sections of `guide/studies.md` also appear inside the study activity.
+`lib/study-help.ts` selects them by heading ID. Run `pnpm test:surveys` after
+editing that page to check the rendered excerpts and links.
 
 ## Screenshots
 
-Capture the current interface with a representative example. Crop to the task
-controls and exclude private account details. Place static RGB or RGBA PNG files
-under `public/images/docs/` and give each image descriptive alternative text.
-Use a new filename when replacing a published image to avoid cached copies.
-Include the instructions in text so readers can follow a task without the
-screenshots.
+Capture the interface with a representative example. Crop to the controls of
+the task and exclude private account details. Screenshots are static RGB or
+RGBA PNG files in `public/images/docs/`, each with descriptive alternative text.
+A replacement image takes a new filename so that browsers do not show a cached
+copy. The text of a guide contains the full instructions, so a reader can
+follow the task without the screenshots.
 
-Keep the quick start near 500 words. Most task guides should fit within
-400 to 800 words. Split a longer guide when its tasks can stand alone. Preserve
-existing links and embedded study sections when reorganizing content.
+Keep the quick start to about 500 words and most task guides to 400 to 800
+words. Split a longer guide when its tasks can be read separately.
