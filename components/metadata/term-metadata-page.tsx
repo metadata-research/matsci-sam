@@ -29,11 +29,7 @@ import type { TermMetadataRecord } from "@/lib/term-metadata"
 import { MetadataDraftProvider } from "./metadata-draft"
 import { MetadataEditor } from "./metadata-editor"
 import { MetadataOntologyContext } from "./metadata-ontology-context"
-import {
-  AdvancedOnly,
-  ViewColumns,
-  ViewTabs
-} from "@/components/interface-view"
+import { AdvancedOnly, ViewColumns } from "@/components/interface-view"
 
 export async function TermMetadataPage({
   record
@@ -98,56 +94,50 @@ export async function TermMetadataPage({
 
   return (
     <main className="px-4 py-8">
-      <ViewTabs
-        key={term.id}
-        label="Metadata view"
-        className="gap-6"
-        simpleClassName="max-w-4xl"
-        advancedClassName="max-w-6xl"
-        heading={
-          <header className="flex flex-col gap-3">
-            <Link
-              href={termPath(term.slug, term.vocabularySlug)}
-              className="w-fit text-sm text-primary hover:underline"
-            >
-              Back to {term.term}
+      {/* Metadata is managed from the term's Advanced view, so this page has
+          no view control and always presents every field. */}
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <header className="flex flex-col gap-3">
+          <Link
+            href={termPath(term.slug, term.vocabularySlug)}
+            className="w-fit text-sm text-primary hover:underline"
+          >
+            Back to {term.term}
+          </Link>
+          <AdvancedOnly className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">Dictionary concept</Badge>
+            <span className="text-sm text-muted-foreground">
+              Metadata record
+            </span>
+          </AdvancedOnly>
+          <h1 className="font-serif text-4xl font-bold">{term.term}</h1>
+          <TermVisibilityNotice
+            hiddenAt={term.hiddenAt}
+            reason={term.hiddenReason}
+          />
+          <p className="max-w-3xl text-muted-foreground">
+            Describe how this term is used or link it to a metadata field.
+          </p>
+          <nav
+            aria-label="Metadata resources"
+            className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary"
+          >
+            <Link href="/metadata/fields" className="hover:underline">
+              Browse metadata fields
             </Link>
-            <AdvancedOnly className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">Dictionary concept</Badge>
-              <span className="text-sm text-muted-foreground">
-                Metadata record
-              </span>
+            <Link href="/metadata/examples" className="hover:underline">
+              See examples
+            </Link>
+            <AdvancedOnly as="span" className="contents">
+              <Link
+                href={termActivityPath(term.slug, term.vocabularySlug)}
+                className="hover:underline"
+              >
+                Changes &amp; activity
+              </Link>
             </AdvancedOnly>
-            <h1 className="font-serif text-4xl font-bold">{term.term}</h1>
-            <TermVisibilityNotice
-              hiddenAt={term.hiddenAt}
-              reason={term.hiddenReason}
-            />
-            <p className="max-w-3xl text-muted-foreground">
-              Describe how this term is used or link it to a metadata field.
-            </p>
-            <nav
-              aria-label="Metadata resources"
-              className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary"
-            >
-              <Link href="/metadata/fields" className="hover:underline">
-                Browse metadata fields
-              </Link>
-              <Link href="/metadata/examples" className="hover:underline">
-                See examples
-              </Link>
-              <AdvancedOnly as="span" className="contents">
-                <Link
-                  href={termActivityPath(term.slug, term.vocabularySlug)}
-                  className="hover:underline"
-                >
-                  Changes &amp; activity
-                </Link>
-              </AdvancedOnly>
-            </nav>
-          </header>
-        }
-      >
+          </nav>
+        </header>
         <MetadataDraftProvider>
           <ViewColumns
             className="grid items-start gap-6"
@@ -317,7 +307,7 @@ export async function TermMetadataPage({
             </AdvancedOnly>
           </ViewColumns>
         </MetadataDraftProvider>
-      </ViewTabs>
+      </div>
     </main>
   )
 }

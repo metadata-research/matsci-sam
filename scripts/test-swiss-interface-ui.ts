@@ -4,6 +4,7 @@ import "dotenv/config"
 import "next/dist/server/node-environment"
 import assert from "node:assert/strict"
 import { mkdir, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import {
   expect as baseExpect,
@@ -180,7 +181,7 @@ async function main() {
   )
   const output = resolve(
     process.env.SAM_SWISS_UI_OUTPUT_DIR ??
-      "/home/chris/dev/matsci/.matsci-stage/design-options-20261111/swiss-default-ui"
+      `${tmpdir()}/matsci-swiss-interface-ui`
   )
   await mkdir(output, { recursive: true })
   const before = await reviewFingerprints()

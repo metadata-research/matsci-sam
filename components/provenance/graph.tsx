@@ -27,6 +27,7 @@ import { Maximize2Icon, Minimize2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import "@xyflow/react/dist/style.css"
 import type { ProvEdge, ProvNode } from "@/lib/provenance"
+import { provenanceFocusViews } from "@/lib/provenance-focus"
 import {
   layoutProvenance,
   movedProvenanceRoute,
@@ -37,6 +38,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ProvDetail } from "./detail"
 import { PublicProfileName } from "@/components/public-profile-name"
+import { createPresentationTextDiff } from "@/lib/definition-comparison"
+import { InlineTextDiff } from "@/components/text-diff"
 import { RevisionDiff } from "@/components/definition/revision-diff"
 
 // Visual language borrowed from OntExtract's PROV-O graph. Fills come from
@@ -114,8 +117,13 @@ function ProvenanceEdge({
 
 const EDGE_TYPES = { provenance: ProvenanceEdge }
 
-const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
-  const placed = layoutProvenance(provNodes, provEdges)
+const layout = (
+  provNodes: ProvNode[],
+  provEdges: ProvEdge[],
+  focused: boolean,
+  chronological = false
+) => {
+  const placed = layoutProvenance(provNodes, provEdges, chronological)
 
   const nodes: Node[] = placed.nodes.map((n) => {
     return {
@@ -124,7 +132,7 @@ const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
       data: {
         label: (
           <span
-            className="line-clamp-2 break-words [overflow-wrap:anywhere]"
+            className="line-clamp-2 whitespace-pre-line break-words [overflow-wrap:anywhere]"
             title={n.label}
           >
             {n.label}
@@ -138,13 +146,13 @@ const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: 12,
+        fontSize: focused ? 14 : 12,
         color: "var(--prov-node-fg)",
         border: "1px solid var(--prov-node-border)",
         padding: 6
       },
-      sourcePosition: Position.Right,
-      targetPosition: Position.Left
+      sourcePosition: chronological ? Position.Top : Position.Right,
+      targetPosition: chronological ? Position.Bottom : Position.Left
     }
   })
 
@@ -157,7 +165,7 @@ const layout = (provNodes: ProvNode[], provEdges: ProvEdge[]) => {
       type: "provenance",
       data: { route: e.route },
       label: e.rel,
-      labelStyle: { fontSize: 11, fill: "var(--foreground)" },
+      labelStyle: { fontSize: focused ? 13 : 11, fill: "var(--foreground)" },
       labelBgStyle: { fill: "var(--background)" },
       labelBgPadding: [6, 4],
       labelBgBorderRadius: 3,
@@ -258,13 +266,46 @@ export const ProvenanceGraph = ({
   edges: ProvEdge[]
   renderExtraDetails?: (node: ProvNode) => ReactNode
 }) => {
-  const { nodes, edges } = useMemo(
-    () => layout(provNodes, provEdges),
+  const views = useMemo(
+    () => provenanceFocusViews(provNodes, provEdges),
     [provNodes, provEdges]
+  )
+  const [viewKey, setViewKey] = useState("")
+  const view = views.find((item) => item.key === viewKey)
+  const { nodes, edges } = useMemo(
+    () =>
+      layout(
+        view?.nodes ?? provNodes,
+        view?.edges ?? provEdges,
+        !!view,
+        !!view?.publicationComparison
+      ),
+    [view, provNodes, provEdges]
   )
 
   const [selected, setSelected] = useState<ProvNode | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const comparison = view?.publicationComparison
+  const draftDiff = useMemo(() => {
+    if (
+      comparison?.activity !== selected?.id ||
+      comparison?.draft === undefined ||
+      comparison.published === undefined
+    )
+      return null
+    return createPresentationTextDiff(comparison.draft, comparison.published)
+  }, [selected?.id, comparison])
+
+  // Agent records often contain only the public name. Their recorded links
+  // show the comments, revisions and activities credited to that identity.
+  const agentRelations =
+    selected &&
+    (selected.type === "person" || selected.type === "software") &&
+    view?.publicationComparison
+      ? view.edges.filter(
+          (edge) => edge.source === selected.id || edge.target === selected.id
+        )
+      : []
 
   const onNodeClick = useCallback(
     (_: unknown, node: Node) => {
@@ -301,6 +342,29 @@ export const ProvenanceGraph = ({
           : "space-y-2"
       }
     >
+      {views.length > 0 && (
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          Graph View
+          <select
+            className="max-w-full rounded border bg-background px-2 py-1"
+            value={view?.key ?? ""}
+            onChange={(event) => {
+              setViewKey(event.target.value)
+              setSelected(null)
+            }}
+          >
+            <option value="">Full Graph</option>
+            {views.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <p className="text-sm text-muted-foreground">
+        Click any node to open its record below the graph.
+      </p>
       <div className="flex items-center gap-3 text-xs flex-wrap">
         {LEGEND.map(({ label, type }) => (
           <span key={type} className="flex items-center gap-1">
@@ -320,7 +384,7 @@ export const ProvenanceGraph = ({
           expanded ? "flex-1 min-h-0" : "h-[480px]"
         }`}
       >
-        <ReactFlowProvider>
+        <ReactFlowProvider key={view?.key ?? "full"}>
           <Canvas
             layoutNodes={nodes}
             layoutEdges={edges}
@@ -357,6 +421,9 @@ export const ProvenanceGraph = ({
       </div>
       {selected && (
         <Card
+          role="region"
+          aria-label="Selected provenance record"
+          data-record-id={selected.id}
           className={`!py-3 ${
             expanded ? "max-h-52 shrink-0 overflow-y-auto" : ""
           }`}
@@ -378,6 +445,16 @@ export const ProvenanceGraph = ({
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm space-y-1">
+            {draftDiff && (
+              <div>
+                <h3 className="font-semibold">
+                  Model draft compared with the published definition
+                </h3>
+                <p className="whitespace-pre-wrap leading-relaxed">
+                  <InlineTextDiff diff={draftDiff} />
+                </p>
+              </div>
+            )}
             {selected.comparison ? (
               <RevisionDiff
                 comparison={selected.comparison}
@@ -387,6 +464,26 @@ export const ProvenanceGraph = ({
             ) : selected.detail ? (
               <ProvDetail text={selected.detail} />
             ) : null}
+            {agentRelations.length > 0 && (
+              <div>
+                <h3 className="font-semibold">Connections in this view</h3>
+                <ul className="list-disc space-y-1 pl-5">
+                  {agentRelations.map((edge) => {
+                    const subject = view!.nodes.find(
+                      (node) => node.id === edge.source
+                    )!
+                    const object = view!.nodes.find(
+                      (node) => node.id === edge.target
+                    )!
+                    return (
+                      <li key={edge.id}>
+                        {subject.label} <code>{edge.rel}</code> {object.label}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
             {renderExtraDetails?.(selected)}
             {selected.meta &&
               Object.entries(selected.meta).map(([k, v]) => (

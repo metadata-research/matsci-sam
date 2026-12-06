@@ -1,15 +1,13 @@
 # MatCore catalog deployment
 
-Deploy the reviewed release to Superego, verify the catalog and proposal
-workflow there, then deploy the same commit to Ego. Configure the MatCore
+Deploy the reviewed release to the development site, verify the catalog and proposal
+workflow there, then deploy the same commit to the public site. Configure the MatCore
 community separately on each host. Each database retains its own accounts,
 memberships, drafts, published entries and provenance.
 
-The [MatSci-OPS deployment reference](https://github.com/metadata-research/matsci-ops/blob/master/deploy/README.md)
-defines the release commands, backup and migration rehearsal, authentication
+The deployment reference in the separate operations repository defines the release commands, backup and migration rehearsal, authentication
 and recovery procedure. This checklist covers the MatCore records and workspace
-configuration that accompany that release. Record completed checks in
-[workflow progress](matcore-workflow-progress.md).
+configuration that accompany that release.
 
 ## Code, schema and content
 
@@ -57,9 +55,9 @@ drafts** remains an optional contributor action after setup.
    public graph store, gate external graph access before migration, rebuild
    the public-only projection, and verify it before restoring access. Do not
    serve a stale projection while private records are being removed from it.
-5. Release through MatSci-OPS, with backup, scratch migration rehearsal and
-   database invariants. Superego and Ego use their respective databases.
-   Workstation data and Superego data are not installation inputs for Ego.
+5. Release through the operations repository, with backup, scratch migration rehearsal and
+   database invariants. Each site uses its own database.
+   Workstation data and development site data are not installation inputs for the public site.
 
 Migration 0071 enables both workspace tools for vocabularies already represented
 in `matcoreFields`. It does not identify destinations from their names or the
@@ -108,10 +106,11 @@ field**. Contributors can leave Standard context unset for an independent
 field. Enabling MatCore does not assign a MatCore baseline to existing generic
 fields or ordinary vocabulary terms.
 
-## Verify Superego, then Ego
+## Verify the development site, then the public site
 
-Complete these checks on Superego before releasing the same commit to Ego.
-Repeat the preservation and browsing checks on Ego against its own records.
+Complete these checks on the development site before releasing the same commit
+to the public site. Repeat the preservation and browsing checks on the public
+site against its own records.
 
 | Check | Expected result |
 | --- | --- |
@@ -125,8 +124,8 @@ Repeat the preservation and browsing checks on Ego against its own records.
 | Historical content | The 2025 catalog and identifiers, existing term metadata, surveys and unrelated communities retain their content and links. |
 | Preservation | Existing rows match the recorded baseline. Expected migrations, settings and deliberate contributions are listed separately from unchanged records. |
 
-Use dedicated test records on Superego with an exact cleanup inventory.
-On Ego, use existing content for browsing and preservation checks. A write or
+Use dedicated test records on the development site with an exact cleanup inventory.
+On the public site, use existing content for browsing and preservation checks. A write or
 publication check there requires a separately agreed contribution and its
 disposition. Leave no public QA terms, communities or collections behind.
 Do not delete source snapshots referenced by other contributions during cleanup.
