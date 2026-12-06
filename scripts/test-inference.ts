@@ -131,6 +131,7 @@ async function main() {
     )
     const body = JSON.parse(init?.body as string)
     assert.equal(body.model, "example-model")
+    assert.equal(body.max_tokens, config.maxTokens)
     assert.equal(body.messages[0].role, "system")
     assert.equal(body.response_format.type, "json_schema")
     assert.equal(
@@ -155,6 +156,7 @@ async function main() {
   assert.deepEqual(result?.output, { definition: "An iron phase." })
   assert.equal(result?.inference.model, "example-model")
   assert.equal(result?.inference.responseModel, "resolved-model")
+  assert.equal(result?.inference.maxOutputTokens, config.maxTokens)
   assert.equal(result?.inference.provider, "openai-compatible")
   assert(!JSON.stringify(result).includes("dummy-secret"))
   assert(!JSON.stringify(result).includes("https://"))
@@ -276,6 +278,7 @@ async function main() {
   assert.equal(ollamaCalls, 1)
   assert.equal(localResult?.output.definition, "Local result.")
   assert.equal(localResult?.inference.provider, "ollama")
+  assert.equal(localResult?.inference.maxOutputTokens, local.maxTokens)
 
   // Exercise the actual strict schema shared by new-term and revision actions,
   // rather than a looser administrator probe or a test-only output shape.

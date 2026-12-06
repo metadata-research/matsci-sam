@@ -70,6 +70,8 @@ export const termUri = (
   slug: string,
   vocabularySlug = DEFAULT_VOCABULARY_SLUG
 ) => absoluteIdentifier(termPath(slug, vocabularySlug))
+export const commentUri = (slug: string, id: number, vocabularySlug: string) =>
+  `${termUri(slug, vocabularySlug)}/provenance#comment_${positiveIntegerSegment(id, "Comment")}`
 export const definitionUri = (
   slug: string,
   definitionNumber: number,
