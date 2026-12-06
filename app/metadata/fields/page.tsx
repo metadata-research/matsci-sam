@@ -122,11 +122,10 @@ export default function MetadataFieldsPage() {
           Connect a term to its use
         </h2>
         <p className="max-w-3xl text-sm leading-relaxed">
-          Open a dictionary entry and choose Usage &amp; metadata. Simple view
-          adds usage notes and links to fields for the whole term, unless you
-          selected a definition revision in Advanced. Advanced view adds that
-          choice of definition, sources, alternative names, and related external
-          concepts. Your selections remain when you switch views.
+          Open a dictionary entry, switch to Advanced, and choose Usage &amp;
+          metadata. There you can add usage notes, link the term or one
+          definition revision to a field, and record sources, alternative names,
+          and related external concepts.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
