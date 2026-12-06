@@ -27,7 +27,8 @@ export async function GET(
       return new Response("Not found", { status: 404 })
     return Response.redirect(
       new URL(
-        communityPath(vocabulary.community.slug) + "#metadata-fields",
+        communityPath(vocabulary.community.slug) +
+          "?view=overview#metadata-fields",
         request.url
       ),
       303

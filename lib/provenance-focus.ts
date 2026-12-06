@@ -218,6 +218,26 @@ export function provenanceFocusViews(nodes: ProvNode[], edges: ProvEdge[]) {
               (edge) => edge.rel === "wasAssociatedWith"
             )
           ]
+          // Metadata statements on the published revision, such as the record
+          // field it describes, with the person who made each one.
+          for (const statement of (incoming.get(revision) ?? []).filter(
+            (edge) =>
+              edge.rel === "references" && edge.source.startsWith("metadata_")
+          )) {
+            history.push(
+              statement,
+              ...(outgoing.get(statement.source) ?? []).filter(
+                (edge) => edge.rel === "wasAttributedTo"
+              )
+            )
+            const fieldKey = byId.get(statement.source)?.meta?.fieldKey
+            labels.set(
+              statement.source,
+              fieldKey === "describesMetadataField"
+                ? "Metadata statement\nDescribes a record field"
+                : "Metadata statement"
+            )
+          }
           const draft = byId.get(last.input.target)?.detail
           const publishedText = byId.get(revision)?.detail
           if (draft !== undefined && publishedText !== undefined) {
