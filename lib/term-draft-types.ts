@@ -26,13 +26,13 @@ const jsonValue: z.ZodType<JsonValue> = z.lazy(() =>
     z.boolean(),
     z.null(),
     z.array(jsonValue),
-    z.record(jsonValue)
+    z.record(z.string(), jsonValue)
   ])
 )
 const editorReference = z.object({
-  lookupId: z.string().uuid(),
-  citedReferenceIds: z.array(z.string().uuid()).max(5),
-  modelReferenceIds: z.array(z.string().uuid()).max(20),
+  lookupId: z.string().guid(),
+  citedReferenceIds: z.array(z.string().guid()).max(5),
+  modelReferenceIds: z.array(z.string().guid()).max(20),
   term: z.string().max(TERM_MAX_LENGTH),
   provider: z.enum(["chebi", "wolfram"])
 })
@@ -110,13 +110,13 @@ export const termDraftPayloadSchema = z
     references: z
       .array(
         z.object({
-          lookupId: z.string().uuid(),
-          citedReferenceIds: z.array(z.string().uuid()).max(5)
+          lookupId: z.string().guid(),
+          citedReferenceIds: z.array(z.string().guid()).max(5)
         })
       )
       .max(20),
     files: z
-      .array(z.object({ fileId: z.string().uuid(), publish: z.boolean() }))
+      .array(z.object({ fileId: z.string().guid(), publish: z.boolean() }))
       .max(3),
     sources: sourceContextSelectionsSchema.default([]),
     // Optional for existing version-one drafts. Imported declarations remain
