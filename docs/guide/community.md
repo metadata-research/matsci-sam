@@ -13,7 +13,8 @@ the site saves your choice for other pages with this control. Read the first
 definition, its authors, and its examples.
 A note at the bottom explains why it is the default. Under **Other definitions**,
 select **Show details** to read the full text, see examples and vote.
-**Usage & metadata** opens descriptions of the term and its use.
+**How these definitions developed** lists the recorded history of the term,
+as [Provenance](/docs/provenance) describes.
 
 Select **View definition details** to open the full record. **Discussion** and
 **Propose a change** open their sections on that page. When the definition has
@@ -23,7 +24,8 @@ to a section of a page briefly highlights the section it opens.
 
 Choose **Advanced** under **View** to open ontology context beside the reader,
 plus the term identifier, revision numbers and net votes, model details,
-**Revision history**, **Changes & activity**, **Provenance**, and downloads.
+**Revision history**, **Usage & metadata**, **Changes & activity**,
+**Provenance**, and downloads.
 Definition pages have the same two views. Source labels distinguish
 ontologies from vocabularies. **Mapped concepts** lists relationships stated
 by the source, as the [references guide](/docs/references#reference-definitions)

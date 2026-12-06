@@ -28,9 +28,10 @@ Communities with MatCore enabled can browse a reference version of the
 [MatCore 0.3.0 standard](https://matcore.org/standard-document-content.html).
 Its seven sections cover the common core, DFT, molecular dynamics, many-body
 perturbation theory, machine learning, phase field and derived properties.
-Once installed for an authorized members-only community, its Standard view
-presents 248 reference fields. The full source text is installed
-separately and is not distributed in the application repository. A
+After the source is installed for a members-only community, **Reference
+standard** under **Vocabulary → Metadata fields** presents its 248 reference
+fields. The source text is installed separately and is not distributed with
+the application. A
 contributor can propose a change to one entry without importing a whole set
 of drafts. Browsing creates no private working copies. The optional bulk
 importer remains available under **My work**. The common core and DFT appear
