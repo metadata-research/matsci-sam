@@ -9,7 +9,7 @@ import {
   revisionUserPrompt
 } from "../lib/model-prompt-inputs"
 import { ollamaResponseSchema } from "../lib/llm/ollama-response-schema"
-import zodToJsonSchema from "zod-to-json-schema"
+import { toJsonSchema } from "../lib/llm/json-schema"
 
 const env = {
   INFERENCE_PROVIDER: "openai-compatible",
@@ -286,7 +286,7 @@ async function main() {
   const { NewTermSystemPrompt, RevisionSuggestionSystemPrompt } = await import(
     "../lib/llm/prompts"
   )
-  const originalDefinitionSchema = zodToJsonSchema(DefinitionTextOutput)
+  const originalDefinitionSchema = toJsonSchema(DefinitionTextOutput)
   const expectedOllamaSchema = {
     type: "object",
     properties: { definition: { type: "string" } },
@@ -359,7 +359,7 @@ async function main() {
     }
   }
   assert.deepEqual(
-    zodToJsonSchema(DefinitionTextOutput),
+    toJsonSchema(DefinitionTextOutput),
     originalDefinitionSchema,
     "Transport compatibility does not mutate application validation"
   )
@@ -392,7 +392,7 @@ async function main() {
         .min(1)
     })
     .strict()
-  const originalNested = zodToJsonSchema(nestedSchema)
+  const originalNested = toJsonSchema(nestedSchema)
   const nestedWire = ollamaResponseSchema(nestedSchema)
   assert.deepEqual(nestedWire, {
     type: "object",
@@ -416,7 +416,7 @@ async function main() {
     additionalProperties: false,
     $schema: "http://json-schema.org/draft-07/schema#"
   })
-  assert.deepEqual(zodToJsonSchema(nestedSchema), originalNested)
+  assert.deepEqual(toJsonSchema(nestedSchema), originalNested)
 
   const previousWarn = console.warn
   try {

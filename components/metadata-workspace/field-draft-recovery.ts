@@ -11,7 +11,7 @@ const envelopeSchema = z
   .object({
     schemaVersion: z.literal(1),
     ownerId: z.number().int().positive(),
-    draftId: z.string().uuid(),
+    draftId: z.string().guid(),
     baseVersion: z.number().int().positive(),
     requiresAcknowledgement: z.boolean().default(false),
     payload: matcoreDraftPayloadSchema
