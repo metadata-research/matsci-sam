@@ -15,6 +15,8 @@ import {
   aiContributionSuggestionsTable
 } from "../drizzle"
 import { aiAssistRouter } from "../trpc/routers/ai-assist"
+import { commentsRouter } from "../trpc/routers/comments"
+import { commentUri } from "../lib/public-identifiers"
 import { adminRouter } from "../trpc/routers/admin"
 import { definitionAssistantsRouter } from "../trpc/routers/definition-assistants"
 import { definitionsRouter } from "../trpc/routers/definitions"
@@ -256,6 +258,14 @@ async function main() {
       .from(definitionRevisionsTable)
       .where(eq(definitionRevisionsTable.id, published.currentRevisionId!))
     assert.deepEqual(first.inference, suggestion.inference)
+    const comments = createCallerFactory(commentsRouter)({
+      session: { id: user.id }
+    } as never)
+    const earlierComment = await comments.create({
+      id: published.id,
+      revisionId: first.id,
+      comment: "Discussion on the first revision."
+    })
     await db.transaction((tx) =>
       publishDefinitionRevision(tx, {
         definitionId: published.id,
@@ -289,6 +299,45 @@ async function main() {
     // Every authenticated generation entry point shares the same budget,
     // including both admin paths that use Agent One directly.
     process.env.INFERENCE_MODEL = "gemma-test-26b"
+    process.env.INFERENCE_PROVIDER = "openai-compatible"
+    const cited = await comments.create({
+      id: published.id,
+      revisionId: current!.currentRevisionId!,
+      comment: "Clarify this definition."
+    })
+    const uncited = await comments.create({
+      id: published.id,
+      revisionId: current!.currentRevisionId!,
+      comment: "Another comment on the same revision."
+    })
+    const iri = (id: number) =>
+      commentUri(graph.term.slug, id, graph.term.vocabularySlug)
+    const revisionDraft = await ai.suggestRevision({
+      definitionId: published.id,
+      sourceRevisionId: current!.currentRevisionId!,
+      feedback: `Current <${iri(cited.id)}>. Earlier <${iri(earlierComment.id)}>.`
+    })
+    await definitions.create({
+      term: graph.term.term,
+      definition: revisionDraft.definition,
+      aiSuggestionId: revisionDraft.suggestionId
+    })
+    const citationGraph = await buildTermProvenance(published.termId)
+    assert(citationGraph)
+    const targets = citationGraph.graph.edges
+      .filter(
+        (e) =>
+          e.source ===
+            `ai_contribution_feedback_${revisionDraft.suggestionId}` &&
+          e.rel === "references"
+      )
+      .map((e) => e.target)
+    assert.deepEqual(targets, [`comment_${cited.id}`])
+    assert.ok(
+      citationGraph.graph.nodes.some(
+        (n) => n.id === `comment_${uncited.id}` && n.generatedAtTime
+      )
+    )
     process.env.WOLFRAM_AGENT_ONE_API_KEY = "synthetic-agent-one-key"
     process.env.INFERENCE_USER_HOURLY_LIMIT = "1"
     const assistants = createCallerFactory(definitionAssistantsRouter)({

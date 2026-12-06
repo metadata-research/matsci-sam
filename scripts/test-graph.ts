@@ -1609,8 +1609,10 @@ const main = async () => {
     personUnder("martensite", 1)
   ])
   // Blank-node labels are parser-local, so compare the named-resource
-  // subgraphs here. Three named triples are omitted, all about the current
-  // revision and its definition: their typing and specializationOf.
+  // subgraphs here. Seven named triples are omitted. Three concern the
+  // current revision and its definition: their typing and specializationOf.
+  // Four state the term as a SKOS concept: its type, scheme, label and
+  // current definition, which the vocabulary graph also states.
   const namedResourceQuads = (quads: Quad[]) =>
     quads.filter(
       (q) =>
@@ -1620,10 +1622,11 @@ const main = async () => {
   const aloneNamed = tripleKeys(namedResourceQuads(alone))
   const inGraphNamed = tripleKeys(namedResourceQuads(inGraph))
   const omitted = [...aloneNamed].filter((k) => !inGraphNamed.has(k))
-  assert.equal(omitted.length, 3, `omitted: ${omitted}`)
+  assert.equal(omitted.length, 7, `omitted: ${omitted}`)
   assert.ok(
     omitted.every(
       (k) =>
+        k.includes("http://www.w3.org/2004/02/skos/core#") ||
         k.includes(matsci("DefinitionRevision")) ||
         k.includes(matsci("Definition")) ||
         k.includes(`${PROV}specializationOf`)
@@ -1915,7 +1918,9 @@ const main = async () => {
     )
   }
   // The negative control: with the vocabulary triples left in, the two
-  // graphs would overlap, which is what the option exists to prevent.
+  // graphs would overlap, which is what the option exists to prevent. The
+  // seven shared triples are the revision and definition typing, the
+  // specializationOf link, and the term's SKOS concept statements.
   const overlapping = parse(
     provenanceGraphTurtle([bodyAlone], datasetBlocks),
     "provenance with vocabulary triples"
@@ -1924,7 +1929,7 @@ const main = async () => {
     [...tripleKeys(overlapping)].filter((k) =>
       tripleKeys(parsed.vocabulary).has(k)
     ).length,
-    3
+    7
   )
 
   // The kos graph asserts the active triples the provenance graph reifies,

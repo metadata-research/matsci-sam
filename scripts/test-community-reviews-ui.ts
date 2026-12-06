@@ -3,6 +3,7 @@ import "next/dist/server/node-environment"
 import assert from "node:assert/strict"
 import { mkdir, writeFile } from "node:fs/promises"
 import { randomUUID } from "node:crypto"
+import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { expect, type Browser, type BrowserContext } from "@playwright/test"
 import { and, eq, inArray } from "drizzle-orm"
@@ -44,7 +45,7 @@ async function main() {
   const base = localPreviewBase(),
     output = resolve(
       process.env.SAM_UI_TEST_OUTPUT_DIR ??
-        "../.matsci-stage/community-review-local-20261029/ui"
+        `${tmpdir()}/matsci-community-reviews-ui`
     )
   await mkdir(output, { recursive: true })
   const before = await reviewFingerprints(),

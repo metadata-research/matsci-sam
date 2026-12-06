@@ -411,6 +411,36 @@ const prov = {
   }
 }
 const termHistoryTurtle = provenanceTurtle(prov)
+const commentTime = "2026-09-11T09:29:24.677806+00:00"
+const comments = provenanceTurtle({
+  term,
+  graph: {
+    nodes: [
+      {
+        id: "c1",
+        label: "Comment",
+        type: "entity",
+        generatedAtTime: "2026-09-11 09:29:24.677806+00"
+      },
+      { id: "c2", label: "Undated entity", type: "entity" }
+    ],
+    edges: []
+  }
+})
+const times = new Parser()
+  .parse(comments)
+  .filter(
+    (q) => q.predicate.value === "http://www.w3.org/ns/prov#generatedAtTime"
+  )
+assert.equal(times.length, 1)
+assert.ok(times[0].subject.value.endsWith("#c1"))
+assert.equal(times[0].object.value, commentTime)
+assert.equal(times[0].object.termType, "Literal")
+assert.ok(
+  times[0].object.termType === "Literal" &&
+    times[0].object.datatype.value ===
+      "http://www.w3.org/2001/XMLSchema#dateTime"
+)
 assert.ok(
   !termHistoryTurtle.includes("SECRET"),
   "Public provenance serializer rejects private metadata nodes defensively"

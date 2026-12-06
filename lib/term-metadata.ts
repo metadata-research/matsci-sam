@@ -28,6 +28,11 @@ import {
 } from "./dictionary-metadata"
 import { identifierBaseUrl, revisionUri, termUri } from "./public-identifiers"
 import {
+  communityCatalogFields,
+  findCommunityMetadataField
+} from "./community-metadata"
+import { parseCommunityMetadataFieldIri } from "./community-metadata-iri"
+import {
   termMetadataInputSchema,
   type TermMetadataInput
 } from "./term-metadata-validation"
@@ -200,7 +205,10 @@ export async function getTermMetadata(
       ...field,
       predicateIri: metadataPredicateIri(field.key, identifierBaseUrl)
     })),
-    catalogFields: getMetadataCatalogFields(identifierBaseUrl)
+    catalogFields: [
+      ...getMetadataCatalogFields(identifierBaseUrl),
+      ...(await communityCatalogFields(user?.id ?? null, reader))
+    ]
   }
 }
 export type TermMetadataRecord = Awaited<ReturnType<typeof getTermMetadata>>
@@ -261,6 +269,14 @@ export async function addTermMetadata(
           message: "Choose a revision belonging to this term."
         })
     }
+    if (
+      parseCommunityMetadataFieldIri(value.value) &&
+      !(await findCommunityMetadataField(value.value, userId, tx))
+    )
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Choose a metadata field from the catalog."
+      })
     const accepted = user.role === "admin" && !options.requireCuratorReview
     const stamp = new Date().toISOString()
     const [row] = await tx

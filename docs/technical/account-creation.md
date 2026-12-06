@@ -38,8 +38,8 @@ not part of this change.
 
 ## Release and acceptance
 
-No schema migration, catalog import or content rewrite is needed. Superego and
-Ego must each receive the reviewed application release. Enabling ORCID signup
+No schema migration, catalog import or content rewrite is needed. The development
+and public sites must each receive the reviewed application release. Enabling ORCID signup
 requires a separate configuration change on each host after its existing ORCID
 client and callback have been checked. Keep existing credentials and encryption
 keys. Do not copy account data between hosts.
@@ -48,5 +48,5 @@ Local checks cover independent method availability, invitation destinations,
 OAuth validation, account switching, replay and expiry, concurrent creation,
 transaction rollback, private defaults and explicit invitation acceptance.
 Provider responses in the local signup browser harness are synthetic. A real
-ORCID authorization and returning-user sign-in still need acceptance on Superego
-before enabling signup on Ego. Email confirmation remains an explicit action.
+ORCID authorization and returning-user sign-in still need acceptance on the
+development site before enabling signup on the public site. Email confirmation remains an explicit action.

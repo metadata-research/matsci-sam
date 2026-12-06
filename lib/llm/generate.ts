@@ -171,6 +171,7 @@ export const generateStructured = async <T extends z.ZodTypeAny>(
       output,
       inference: {
         ...config.metadata,
+        maxOutputTokens: config.maxTokens,
         ...(responseModel ? { responseModel } : {})
       }
     }

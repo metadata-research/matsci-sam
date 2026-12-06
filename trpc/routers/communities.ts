@@ -6,6 +6,8 @@ import {
   communityCollectionsTable,
   communityInvitationsTable,
   communityMembersTable,
+  communityMetadataFieldDatatypes,
+  communityMetadataFieldsTable,
   collectionsTable,
   studiesTable,
   db,
@@ -42,7 +44,8 @@ import {
 } from "@/lib/community-membership"
 import {
   communityAccess,
-  requireCollectionContent
+  requireCollectionContent,
+  vocabularyContentVisible
 } from "@/lib/community-access"
 import {
   setCommunityVisibility,
@@ -52,6 +55,7 @@ import {
   reviewCommunityAccessRequest
 } from "@/lib/community-permissions"
 import { markGraphsDirty } from "@/lib/graph/projector"
+import { communityMetadataFields } from "@/lib/community-metadata"
 import { requireStudyContentScope } from "@/lib/study-content-scope"
 import {
   collectionPath,
@@ -1473,5 +1477,103 @@ export const communitiesRouter = createTRPCRouter({
         )
         .orderBy(usersTable.name)
         .limit(10)
+    }),
+
+  /**
+   * The community's own record fields, such as the columns of its run sheet.
+   * Readable wherever the community's vocabulary is.
+   */
+  metadataFields: baseProcedure
+    .input(z.object({ communityId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => {
+      const community = await requireCommunity(input.communityId)
+      const [readable] = await db
+        .select({ slug: communitiesTable.vocabularySlug })
+        .from(communitiesTable)
+        .where(
+          and(
+            eq(communitiesTable.id, community.id),
+            vocabularyContentVisible(
+              communitiesTable.vocabularySlug,
+              ctx.session.id ?? null
+            )
+          )
+        )
+      if (!readable) throw new TRPCError({ code: "NOT_FOUND" })
+      return communityMetadataFields(community.id)
+    }),
+
+  /** Define a record field. A steward's act, like the worklist. */
+  createMetadataField: authenticatedProcedure
+    .input(
+      z.object({
+        communityId: z.number().int().positive(),
+        key: z
+          .string()
+          .trim()
+          .regex(
+            /^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/,
+            "Use the name your records use: letters, digits, _ . or -, starting with a letter or _."
+          ),
+        label: z.string().trim().min(1).max(200),
+        description: z
+          .string()
+          .trim()
+          .max(2000)
+          .nullish()
+          .transform((value) => value || null),
+        datatype: z.enum(communityMetadataFieldDatatypes),
+        unit: z
+          .string()
+          .trim()
+          .regex(/^[!-~]{1,64}$/, "Enter a UCUM code such as Cel or mm.")
+          .nullish()
+          .or(z.literal("").transform(() => null))
+          .transform((value) => value || null)
+      })
+    )
+    .mutation(async ({ ctx: { userId }, input }) => {
+      const community = await requireRunner(input.communityId, userId)
+      const [row] = await db
+        .insert(communityMetadataFieldsTable)
+        .values({ ...input, createdById: userId })
+        .onConflictDoNothing()
+        .returning()
+      if (!row)
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "This community already has a field with that name."
+        })
+      markGraphsDirty()
+      revalidatePath(communityPath(community.slug))
+      return row
+    }),
+
+  /** Retire a field. Statements that name it keep their history. */
+  retireMetadataField: authenticatedProcedure
+    .input(z.object({ fieldId: z.number().int().positive() }))
+    .mutation(async ({ ctx: { userId }, input }) => {
+      const [field] = await db
+        .select({
+          id: communityMetadataFieldsTable.id,
+          communityId: communityMetadataFieldsTable.communityId
+        })
+        .from(communityMetadataFieldsTable)
+        .where(
+          and(
+            eq(communityMetadataFieldsTable.id, input.fieldId),
+            isNull(communityMetadataFieldsTable.retiredAt)
+          )
+        )
+        .limit(1)
+      if (!field) throw new TRPCError({ code: "NOT_FOUND" })
+      const community = await requireRunner(field.communityId, userId)
+      await db
+        .update(communityMetadataFieldsTable)
+        .set({ retiredAt: new Date().toISOString(), retiredById: userId })
+        .where(eq(communityMetadataFieldsTable.id, field.id))
+      markGraphsDirty()
+      revalidatePath(communityPath(community.slug))
+      return { id: field.id }
     })
 })
