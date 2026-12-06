@@ -65,19 +65,26 @@ const expression = (...values: unknown[]) => values
 const expressions = Object.fromEntries(
   ["and", "eq", "gt", "isNull", "lt", "sql"].map((name) => [name, expression])
 )
-const emailConfig = load<Record<string, unknown>>("lib/email-auth.ts", {
-  "server-only": {},
-  zod: { z },
-  "@/lib/auth-tokens": authTokens,
-  "@/lib/email-auth-intent": emailIntent,
-  "@/lib/email-auth-token": emailToken
-})
+const emailConfig = load<Record<string, unknown>>(
+  "lib/email-auth.ts",
+  {
+    "server-only": {},
+    zod: { z },
+    "@/lib/auth-tokens": authTokens,
+    "@/lib/email-auth-intent": emailIntent,
+    "@/lib/email-auth-token": emailToken
+  },
+  [],
+  { process: { env: {} } }
+)
 type Options = {
   existing?: boolean
   recent?: boolean
   enabled?: boolean
   signup?: boolean
   deliveryFails?: boolean
+  activeLinks?: number
+  realDomainCheck?: boolean
 }
 type Mail = {
   email: string
@@ -85,6 +92,11 @@ type Mail = {
   returnTo: string | null
   intent: emailIntent.EmailAuthIntent
 }
+
+// Each request comes from its own documentation address unless a check names
+// one, so the per-client allowance only applies where a check is about it.
+let clientCount = 0
+const nextClientAddress = () => `2001:db8::${(++clientCount).toString(16)}`
 
 function routeFixture(options: Options = {}) {
   let databaseCalls = 0
@@ -95,17 +107,19 @@ function routeFixture(options: Options = {}) {
   const errors: string[] = []
   const tx = {
     execute: async () => {},
-    select: () => ({
+    select: (fields?: Record<string, unknown>) => ({
       from: (table: unknown) => ({
         where: () => ({
           limit: async () =>
-            table === users
-              ? options.existing === false
-                ? []
-                : [{ id: 1 }]
-              : options.recent
-                ? [{ tokenHash: "existing-fixture-digest" }]
-                : []
+            fields && "count" in fields
+              ? [{ count: options.activeLinks ?? 0 }]
+              : table === users
+                ? options.existing === false
+                  ? []
+                  : [{ id: 1 }]
+                : options.recent
+                  ? [{ tokenHash: "existing-fixture-digest" }]
+                  : []
         })
       })
     }),
@@ -144,7 +158,12 @@ function routeFixture(options: Options = {}) {
         getAuthSiteUrl: () => new URL(origin),
         createEmailAuthToken: () => rawToken,
         hashEmailAuthToken: () => "fixture-digest",
-        emailAuthTokenExpiry: () => "2099-01-01T00:00:00Z"
+        emailAuthTokenExpiry: () => "2099-01-01T00:00:00Z",
+        // The fixture address is at a reserved test domain; the domain rule
+        // has its own checks below.
+        ...(options.realDomainCheck
+          ? {}
+          : { isUndeliverableEmailDomain: () => false })
       },
       "@/lib/email": {
         sendEmailAuthLink: async (value: Mail) => {
@@ -169,12 +188,16 @@ function routeFixture(options: Options = {}) {
     },
     post: (
       form: Record<string, string>,
-      requestOrigin: string | null = origin
+      requestOrigin: string | null = origin,
+      clientAddress = nextClientAddress()
     ) =>
       POST(
         new NextRequest(`${origin}/api/auth/email/start`, {
           method: "POST",
-          headers: requestOrigin === null ? {} : { origin: requestOrigin },
+          headers: {
+            ...(requestOrigin === null ? {} : { origin: requestOrigin }),
+            "x-real-ip": clientAddress
+          },
           body: new URLSearchParams(form)
         })
       )
@@ -473,6 +496,67 @@ async function main() {
   )
   assert.deepEqual(failure.errors, [
     "Passwordless authentication email delivery failed"
+  ])
+
+  // Reserved test domains never receive a link, and look like any other request.
+  const isUndeliverable = emailConfig.isUndeliverableEmailDomain as (
+    email: string
+  ) => boolean
+  for (const reserved of [
+    "testing@example.com",
+    "a@mail.example.org",
+    "a@lab.test",
+    "a@host.invalid",
+    "a@localhost"
+  ])
+    assert.equal(isUndeliverable(reserved), true, reserved)
+  for (const real of ["a@drexel.edu", "a@example.co", "a@notexample.com"])
+    assert.equal(isUndeliverable(real), false, real)
+  const reservedDomain = routeFixture({ realDomainCheck: true })
+  checkRedirect(
+    await reservedDomain.post({
+      email: "testing@example.com",
+      intent: "create",
+      returnTo: destination
+    }),
+    "create",
+    destination
+  )
+  assert.equal(reservedDomain.databaseCalls, 0)
+  assert.equal(reservedDomain.deferred.length, 0)
+
+  // One client address gets a limited number of links an hour.
+  const sameClient = "2001:db8::bad"
+  let clientLinks = 0
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const fixture = routeFixture({ existing: true })
+    checkRedirect(
+      await fixture.post(
+        { email: `person${attempt}@drexel.edu`, intent: "sign-in" },
+        origin,
+        sameClient
+      ),
+      "sign-in",
+      null
+    )
+    clientLinks += fixture.inserts.length
+  }
+  assert.equal(clientLinks, 5, "the default allowance is five links an hour")
+  const otherClient = routeFixture({ existing: true })
+  await otherClient.post({ email: "other@drexel.edu", intent: "sign-in" })
+  assert.equal(otherClient.inserts.length, 1)
+
+  // The site stops issuing links while too many are outstanding.
+  const busySite = routeFixture({ existing: true, activeLinks: 20 })
+  checkRedirect(
+    await busySite.post({ email: "busy@drexel.edu", intent: "sign-in" }),
+    "sign-in",
+    null
+  )
+  assert.equal(busySite.inserts.length, 0)
+  assert.equal(busySite.deferred.length, 0)
+  assert.deepEqual(busySite.errors, [
+    "Passwordless authentication site limit reached"
   ])
 
   const creating = await renderPage({ intent: "create", returnTo: destination })
