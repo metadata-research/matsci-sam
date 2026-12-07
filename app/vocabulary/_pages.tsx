@@ -1,3 +1,7 @@
+import {
+  TermSampleBadge,
+  TermSampleNotice
+} from "@/components/term/sample-notice"
 import { currentContentViewer } from "@/lib/content-access"
 import { findDefinitionAtRank } from "@/lib/public-definition-resolution"
 import { DefinitionList } from "@/app/terms/[termId]/definitions"
@@ -159,6 +163,7 @@ export async function VocabularySchemePage({
                       className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-md px-3 py-2 transition-colors hover:bg-accent"
                     >
                       <span className="font-serif text-lg">{term.term}</span>
+                      <TermSampleBadge note={term.sampleNote} />
                       <code className="text-xs font-mono text-muted-foreground">
                         /{term.slug}
                       </code>
@@ -331,6 +336,7 @@ export async function VocabularyTermPage({
                   hiddenAt={term.hiddenAt}
                   reason={term.hiddenReason}
                 />
+                <TermSampleNotice note={term.sampleNote} />
               </>
             }
           >

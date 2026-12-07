@@ -57,6 +57,7 @@ export default async function PublicTermProvenancePage({
       termId={term.id}
       hiddenAt={term.hiddenAt}
       hiddenReason={term.hiddenReason}
+      sampleNote={term.sampleNote}
     />
   )
 }
