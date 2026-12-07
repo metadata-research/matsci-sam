@@ -1,3 +1,4 @@
+import { TermSampleBadge } from "@/components/term/sample-notice"
 import { compareCommunityContributions } from "@/lib/community-contribution-order"
 import { CommunityContributions } from "@/components/communities/contributions"
 import {
@@ -825,7 +826,10 @@ export default async function CommunityPage({
                       className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-accent"
                       href={termPath(term.slug, term.vocabularySlug)}
                     >
-                      <span className="font-medium">{term.term}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{term.term}</span>
+                        <TermSampleBadge note={term.sampleNote} />
+                      </span>
                       <span className="text-sm text-muted-foreground">
                         {term.count}{" "}
                         {term.count === 1 ? "definition" : "definitions"}

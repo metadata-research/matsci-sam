@@ -50,6 +50,7 @@ export async function PublicTermProvenanceRoute({
       termId={route.term.id}
       hiddenAt={route.term.hiddenAt}
       hiddenReason={route.term.hiddenReason}
+      sampleNote={route.term.sampleNote}
     />
   )
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "terms" ADD COLUMN "sampleNote" text;--> statement-breakpoint
+ALTER TABLE "terms" ADD CONSTRAINT "terms_sample_note_length" CHECK ("terms"."sampleNote" IS NULL OR length(btrim("terms"."sampleNote")) BETWEEN 1 AND 2000);

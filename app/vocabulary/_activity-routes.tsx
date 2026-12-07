@@ -57,6 +57,7 @@ export async function PublicTermActivityRoute({
       activity={activity}
       hiddenAt={route.term.hiddenAt}
       hiddenReason={route.term.hiddenReason}
+      sampleNote={route.term.sampleNote}
     />
   )
 }
