@@ -7,6 +7,7 @@ import { ProvenanceGraph } from "@/components/provenance/graph"
 import { ProvenanceTimeline } from "@/components/provenance/timeline"
 import { ContributionEvidencePanel } from "./contribution-evidence"
 import { TermVisibilityNotice } from "@/components/term/visibility-notice"
+import { TermSampleNotice } from "@/components/term/sample-notice"
 import { AdvancedOnly, SimpleOnly, ViewTabs } from "@/components/interface-view"
 
 // Public, read-only PROV-O view of a term's history. Voter identities are
@@ -14,11 +15,13 @@ import { AdvancedOnly, SimpleOnly, ViewTabs } from "@/components/interface-view"
 export async function TermProvenancePage({
   termId,
   hiddenAt = null,
-  hiddenReason = null
+  hiddenReason = null,
+  sampleNote = null
 }: {
   termId: number
   hiddenAt?: string | null
   hiddenReason?: string | null
+  sampleNote?: string | null
 }) {
   const provenance = await trpc.terms.provenance(termId).catch(() => null)
   if (!provenance) notFound()
@@ -44,6 +47,7 @@ export async function TermProvenancePage({
               Provenance: {provenance.term.term}
             </h1>
             <TermVisibilityNotice hiddenAt={hiddenAt} reason={hiddenReason} />
+            <TermSampleNotice note={sampleNote} />
           </div>
         }
       >

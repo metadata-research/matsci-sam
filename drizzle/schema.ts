@@ -418,7 +418,11 @@ export const termsTable = pgTable(
     hiddenAt: timestamp({ mode: "string", withTimezone: true }),
     hiddenById: integer().references(() => usersTable.id),
     hiddenReason: text(),
-    visibilityVersion: integer().notNull().default(0)
+    visibilityVersion: integer().notNull().default(0),
+    // A sample case shows a community what its work is meant to produce. The
+    // note appears on the pages of the term and explains who created it and
+    // why. Ordinary terms have none.
+    sampleNote: text()
   },
   (table) => [
     uniqueIndex("terms_vocabulary_term_unique").on(
@@ -448,6 +452,10 @@ export const termsTable = pgTable(
     check(
       "terms_visibility_version_nonnegative",
       sql`${table.visibilityVersion} >= 0`
+    ),
+    check(
+      "terms_sample_note_length",
+      sql`${table.sampleNote} IS NULL OR length(btrim(${table.sampleNote})) BETWEEN 1 AND 2000`
     )
   ]
 )

@@ -85,6 +85,7 @@ export async function getTermMetadata(
       vocabularyRetiredAt: vocabulariesTable.retiredAt,
       hiddenAt: termsTable.hiddenAt,
       hiddenReason: termsTable.hiddenReason,
+      sampleNote: termsTable.sampleNote,
       createdAt: termsTable.createdAt
     })
     .from(termsTable)

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { TermSampleNotice } from "@/components/term/sample-notice"
 import { and, eq, isNull } from "drizzle-orm"
 import {
   conceptSchemesTable,
@@ -115,6 +116,7 @@ export async function TermMetadataPage({
             hiddenAt={term.hiddenAt}
             reason={term.hiddenReason}
           />
+          <TermSampleNotice note={term.sampleNote} />
           <p className="max-w-3xl text-muted-foreground">
             Describe how this term is used or link it to a metadata field.
           </p>

@@ -104,7 +104,8 @@ export const findVocabularyTerm = cache(
         vocabularyTitle: vocabulariesTable.title,
         vocabularyRetiredAt: vocabulariesTable.retiredAt,
         hiddenAt: termsTable.hiddenAt,
-        hiddenReason: termsTable.hiddenReason
+        hiddenReason: termsTable.hiddenReason,
+        sampleNote: termsTable.sampleNote
       })
       .from(termsTable)
       .innerJoin(
@@ -139,7 +140,8 @@ export const findTermRouteAlias = cache(
         vocabularyTitle: vocabulariesTable.title,
         vocabularyRetiredAt: vocabulariesTable.retiredAt,
         hiddenAt: termsTable.hiddenAt,
-        hiddenReason: termsTable.hiddenReason
+        hiddenReason: termsTable.hiddenReason,
+        sampleNote: termsTable.sampleNote
       })
       .from(termRouteAliasesTable)
       .innerJoin(termsTable, eq(termsTable.id, termRouteAliasesTable.termId))
@@ -186,6 +188,7 @@ export const vocabularyTerms = cache(
         term: termsTable.term,
         slug: termsTable.slug,
         vocabularySlug: termsTable.vocabularySlug,
+        sampleNote: termsTable.sampleNote,
         count: sql<number>`cast(count(${definitionsTable.id}) as int)`
       })
       .from(termsTable)
