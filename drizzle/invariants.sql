@@ -447,6 +447,21 @@ BEGIN
     RAISE EXCEPTION 'public definition number allocator is not ahead of assigned numbers';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name = 'definitions'
+      AND column_name = 'reusedExampleId'
+  ) THEN
+    IF EXISTS (
+      SELECT 1 FROM definitions proposal
+      JOIN "definitionExamples" example ON example.id = proposal."reusedExampleId"
+      JOIN definitions origin ON origin.id = example."definitionId"
+      WHERE origin."termId" <> proposal."termId" OR origin.id = proposal.id
+    ) THEN
+      RAISE EXCEPTION 'reused example must originate on another definition of the same term';
+    END IF;
+  END IF;
+
   -- Independent examples (migration 0044). Shape-detected because the
   -- restore rehearsal runs this file once before and once after the migration.
   IF EXISTS (

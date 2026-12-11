@@ -127,7 +127,7 @@ async function main() {
           actorKind: "human"
         })
       )
-    await createExample(HUMAN)
+    const humanExample = await createExample(HUMAN)
     await page.reload({ waitUntil: "networkidle" })
     await expect(
       exampleSection.getByRole("heading", { name: "Example", exact: true })
@@ -207,6 +207,8 @@ async function main() {
         definition: ALTERNATIVE,
         example: "",
         initialExample: "The first example of the alternative.",
+        replacesDefinitionId: fixture!.definitionId,
+        reusedExampleId: humanExample.example.id,
         changeNote: "UI example reader fixture",
         source: "initial"
       })
@@ -294,7 +296,7 @@ async function main() {
           ).toBeHidden()
         }
         const text = card.getByText(DEFINITION, { exact: true })
-        const ranking = card.getByText(RANKING, { exact: true })
+        const ranking = card.getByText(RANKING)
         await expect(ranking).toBeVisible()
         const rankingNode = await ranking.elementHandle()
         assert.ok(rankingNode)
@@ -337,11 +339,26 @@ async function main() {
         ).toBeVisible()
         for (const value of [
           "The first example of the alternative.",
-          "The second example of the alternative."
+          "The second example of the alternative.",
+          HUMAN
         ])
           await expect(
             alternativeCard.getByText(value, { exact: true })
           ).toBeVisible()
+        const reusedItem = alternativeCard.locator("li").filter({
+          has: page.getByText(HUMAN, { exact: true })
+        })
+        await expect(
+          reusedItem.getByText(publicAuthor.name!, { exact: true })
+        ).toBeVisible()
+        await expect(
+          reusedItem.getByRole("link", {
+            name: "Reused from Definition 1 · Example 1"
+          })
+        ).toHaveAttribute(
+          "href",
+          fixture.path + `#example-${humanExample.example.id}`
+        )
         assert.ok(
           exampleRequests.length > beforeExpand,
           "expanded alternative loads its examples"

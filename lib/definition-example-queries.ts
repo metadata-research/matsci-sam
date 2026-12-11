@@ -6,7 +6,7 @@ import {
   definitionExampleSelectionsTable,
   definitionsTable
 } from "@yamz/db"
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm"
 
 /*
  * A current-state compatibility projection for views that have room for one
@@ -19,11 +19,12 @@ export const currentFeaturedExampleText = () => sql<string>`coalesce((
   from ${definitionExamplesTable} normalized_example
   left join ${definitionExampleSelectionsTable} active_selection
     on active_selection."exampleId" = normalized_example.id
-   and active_selection."definitionId" = normalized_example."definitionId"
+   and active_selection."definitionId" = ${definitionsTable.id}
    and active_selection."endedAt" is null
-  where normalized_example."definitionId" = ${definitionsTable.id}
+  where (normalized_example."definitionId" = ${definitionsTable.id} or normalized_example.id = ${definitionsTable.reusedExampleId})
     and normalized_example."withdrawnAt" is null
   order by (active_selection.id is not null) desc,
+           (normalized_example."definitionId" = ${definitionsTable.id}) desc,
            normalized_example."exampleNumber" asc,
            normalized_example.id asc
   limit 1
@@ -51,12 +52,19 @@ export const activeExampleTextsForDefinitions = async (
 
   return reader
     .select({
-      definitionId: definitionExamplesTable.definitionId,
+      definitionId: definitionsTable.id,
       exampleNumber: definitionExamplesTable.exampleNumber,
       text: definitionExamplesTable.text,
       isFeatured: isFeatured.as("isFeatured")
     })
-    .from(definitionExamplesTable)
+    .from(definitionsTable)
+    .innerJoin(
+      definitionExamplesTable,
+      or(
+        eq(definitionExamplesTable.definitionId, definitionsTable.id),
+        eq(definitionExamplesTable.id, definitionsTable.reusedExampleId)
+      )
+    )
     .leftJoin(
       definitionExampleSelectionsTable,
       and(
@@ -64,22 +72,22 @@ export const activeExampleTextsForDefinitions = async (
           definitionExampleSelectionsTable.exampleId,
           definitionExamplesTable.id
         ),
-        eq(
-          definitionExampleSelectionsTable.definitionId,
-          definitionExamplesTable.definitionId
-        ),
+        eq(definitionExampleSelectionsTable.definitionId, definitionsTable.id),
         isNull(definitionExampleSelectionsTable.endedAt)
       )
     )
     .where(
       and(
-        inArray(definitionExamplesTable.definitionId, definitionIds),
+        inArray(definitionsTable.id, definitionIds),
         isNull(definitionExamplesTable.withdrawnAt)
       )
     )
     .orderBy(
-      asc(definitionExamplesTable.definitionId),
+      asc(definitionsTable.id),
       desc(isFeatured),
+      desc(
+        sql`${definitionExamplesTable.definitionId} = ${definitionsTable.id}`
+      ),
       asc(definitionExamplesTable.exampleNumber),
       asc(definitionExamplesTable.id)
     )

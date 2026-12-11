@@ -627,6 +627,12 @@ export const definitionsTable = pgTable(
     replacesDefinitionId: integer().references(
       (): AnyPgColumn => definitionsTable.id
     ),
+    // A replacement may cite an existing example. Its text, files and author
+    // belong to the original contribution for its entire lifetime.
+    reusedExampleId: integer().references(
+      (): AnyPgColumn => definitionExamplesTable.id,
+      { onDelete: "set null" }
+    ),
     // The Position step in which this stable candidate was first published.
     // The same trusted context remains on its immutable first revision; this
     // denormalized key lets the original-definition uniqueness rule exempt an
@@ -671,6 +677,7 @@ export const definitionsTable = pgTable(
       ),
     index("definitions_current_revision_idx").on(table.currentRevisionId),
     index("definitions_replaces_definition_idx").on(table.replacesDefinitionId),
+    index("definitions_reused_example_idx").on(table.reusedExampleId),
     index("definitions_creation_survey_step_idx").on(
       table.creationSurveyStepId
     ),

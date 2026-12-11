@@ -157,6 +157,7 @@ export const definitionSubmissionFingerprint = async (
     term: string
     definition: string
     initialExample?: string
+    reusedExampleId?: number
     derivedFromRevisionId?: number
     replacesDefinitionId?: number
     surveyStepId?: number
@@ -203,6 +204,9 @@ export const definitionSubmissionFingerprint = async (
     term: input.term.trim().toLowerCase(),
     definition: input.definition.trim(),
     initialExample: input.initialExample?.trim() ?? "",
+    ...(input.reusedExampleId !== undefined && {
+      reusedExampleId: input.reusedExampleId
+    }),
     derivedFromRevisionId: input.derivedFromRevisionId ?? null,
     replacesDefinitionId: input.replacesDefinitionId ?? null,
     surveyStepId: input.surveyStepId ?? null,

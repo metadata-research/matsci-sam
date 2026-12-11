@@ -1,4 +1,5 @@
 import { requireDefinitionContent } from "@/lib/content-access"
+import { definitionPath } from "@/lib/public-identifiers"
 import { exampleContributionFiles } from "@/lib/contribution-files"
 import {
   contributionFingerprint,
@@ -6,7 +7,7 @@ import {
   reserveContributionSubmission
 } from "@/lib/contribution-guard"
 import { TRPCError } from "@trpc/server"
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm"
 import { z } from "zod"
 
 import {
@@ -14,6 +15,7 @@ import {
   definitionExamplesTable,
   definitionExampleSelectionsTable,
   definitionsTable,
+  termsTable,
   usersTable
 } from "@yamz/db"
 import {
@@ -113,7 +115,7 @@ export const examplesRouter = createTRPCRouter({
     .query(async ({ ctx: { userId }, input: { definitionId } }) => {
       await requireDefinitionContent(db, definitionId, userId ?? null)
       const definition = await db.query.definitionsTable.findFirst({
-        columns: { id: true, authorId: true },
+        columns: { id: true, authorId: true, reusedExampleId: true },
         where: eq(definitionsTable.id, definitionId)
       })
       if (!definition)
@@ -135,21 +137,43 @@ export const examplesRouter = createTRPCRouter({
           viewer?.role === "admin")
 
       const items = await db
-        .select(exampleItemSelection)
+        .select({
+          ...exampleItemSelection,
+          originalDefinitionNumber: definitionsTable.definitionNumber,
+          termSlug: termsTable.slug,
+          vocabularySlug: termsTable.vocabularySlug
+        })
         .from(definitionExamplesTable)
+        .innerJoin(
+          definitionsTable,
+          eq(definitionsTable.id, definitionExamplesTable.definitionId)
+        )
+        .innerJoin(termsTable, eq(termsTable.id, definitionsTable.termId))
         .leftJoin(
           usersTable,
           eq(usersTable.id, definitionExamplesTable.authorId)
         )
-        .leftJoin(definitionExampleSelectionsTable, activeSelectionJoin)
+        .leftJoin(
+          definitionExampleSelectionsTable,
+          and(
+            activeSelectionJoin,
+            eq(definitionExampleSelectionsTable.definitionId, definitionId)
+          )
+        )
         .where(
           and(
-            eq(definitionExamplesTable.definitionId, definitionId),
+            or(
+              eq(definitionExamplesTable.definitionId, definitionId),
+              definition.reusedExampleId === null
+                ? undefined
+                : eq(definitionExamplesTable.id, definition.reusedExampleId)
+            ),
             isNull(definitionExamplesTable.withdrawnAt)
           )
         )
         .orderBy(
           desc(sql`${definitionExampleSelectionsTable.id} IS NOT NULL`),
+          desc(sql`${definitionExamplesTable.definitionId} = ${definitionId}`),
           asc(definitionExamplesTable.exampleNumber)
         )
 
@@ -159,8 +183,19 @@ export const examplesRouter = createTRPCRouter({
         userId ?? null
       )
       return {
-        items: items.map((item) => ({
+        items: items.map(({ termSlug, vocabularySlug, ...item }) => ({
           ...item,
+          reusedFrom:
+            item.definitionId === definitionId
+              ? null
+              : definitionPath(
+                  termSlug,
+                  item.originalDefinitionNumber,
+                  vocabularySlug
+                ) + `#example-${item.id}`,
+          isFeatured:
+            item.isFeatured ||
+            (item.definitionId !== definitionId && items.length === 1),
           attachments: files.filter((file) => file.exampleId === item.id)
         })),
         canFeature

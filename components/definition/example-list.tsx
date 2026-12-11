@@ -1,4 +1,5 @@
 import { AdvancedOnly } from "@/components/interface-view"
+import Link from "next/link"
 import { PublicProfileName } from "@/components/public-profile-name"
 import { formatDate } from "@/lib/date"
 import type { RouterOutput } from "@/trpc/trpc-helpers"
@@ -41,6 +42,15 @@ export function DefinitionExampleList({
                 <p className="whitespace-pre-wrap text-sm leading-6 [overflow-wrap:anywhere]">
                   {example.text}
                 </p>
+                {example.reusedFrom && (
+                  <Link
+                    href={example.reusedFrom}
+                    className="text-xs text-primary underline"
+                  >
+                    Reused from Definition {example.originalDefinitionNumber} ·
+                    Example {example.exampleNumber}
+                  </Link>
+                )}
                 <ContributionFileDownloads
                   files={example.attachments}
                   showCaption={false}

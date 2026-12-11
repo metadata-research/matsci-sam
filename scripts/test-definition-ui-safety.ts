@@ -22,7 +22,10 @@ assert.match(examplesCall, /readOnly={!definition\.isCurrentRevision}/)
 assert.doesNotMatch(examplesCall, /currentRevisionId/)
 
 const examples = source("components/definition/examples.tsx")
-assert.match(examples, /!readOnly && canFeature/)
+assert.match(
+  examples,
+  /!readOnly\s*&&\s*canFeature\s*&&\s*!example\.isFeatured\s*&&\s*!example\.reusedFrom/
+)
 assert.match(examples, /!readOnly \? \(/)
 assert.match(examples, /current revision/)
 assert.match(examples, /example\.legacyBackfill \? \(/)

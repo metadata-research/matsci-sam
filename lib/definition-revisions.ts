@@ -1,12 +1,14 @@
 import type { InferenceMetadata } from "./llm/types"
 import { DiffOp } from "diff-match-patch-ts"
+import { TRPCError } from "@trpc/server"
 import {
   db,
+  definitionExamplesTable,
   definitionRevisionsTable,
   definitionsTable,
   termsTable
 } from "@yamz/db"
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm"
 import {
   createDefinitionExample,
   exampleActorKindForUser,
@@ -64,6 +66,7 @@ export interface CreateDefinitionWithInitialRevisionInput {
   // Optional authoring convenience for a separately attributed example. It
   // is deliberately excluded from the legacy scalar and revision diff.
   initialExample?: string | null
+  reusedExampleId?: number
   example: string
   changeNote: string
   source: Extract<
@@ -115,6 +118,36 @@ export async function createDefinitionWithInitialRevision(
 
   if (!allocation) throw new Error(`Term ${input.termId} does not exist`)
 
+  if (input.reusedExampleId !== undefined) {
+    const [available] = input.replacesDefinitionId
+      ? await tx
+          .select({ id: definitionExamplesTable.id })
+          .from(definitionsTable)
+          .innerJoin(
+            definitionExamplesTable,
+            or(
+              eq(definitionExamplesTable.definitionId, definitionsTable.id),
+              eq(definitionExamplesTable.id, definitionsTable.reusedExampleId)
+            )
+          )
+          .where(
+            and(
+              eq(definitionsTable.id, input.replacesDefinitionId),
+              eq(definitionsTable.termId, input.termId),
+              eq(definitionExamplesTable.id, input.reusedExampleId),
+              isNull(definitionExamplesTable.withdrawnAt)
+            )
+          )
+          .for("share")
+      : []
+    if (!available)
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message:
+          "Choose an active example from the definition you are replacing."
+      })
+  }
+
   const [insertedDefinition] = await tx
     .insert(definitionsTable)
     .values({
@@ -128,6 +161,7 @@ export async function createDefinitionWithInitialRevision(
       prompt: input.prompt ?? null,
       refinedFromId: input.refinedFromId ?? null,
       replacesDefinitionId: input.replacesDefinitionId ?? null,
+      reusedExampleId: input.reusedExampleId,
       // Derive this only from the trusted creation helper input. The initial
       // revision below stores the same value as the provenance-bearing act.
       creationSurveyStepId: input.surveyStepId ?? null,

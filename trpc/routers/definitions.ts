@@ -122,6 +122,7 @@ export const definitionsRouter = createTRPCRouter({
           // Authoring convenience only: this becomes an independently
           // attributed example row, not part of the definition revision.
           initialExample: z.string().trim().max(EXAMPLE_MAX_LENGTH).optional(),
+          reusedExampleId: z.number().int().positive().optional(),
           // The define step of a walkthrough the definition is written inside.
           surveyStepId: z.number().int().optional(),
           expectedInstructions: expectedInstructionsSchema.optional(),
@@ -139,6 +140,12 @@ export const definitionsRouter = createTRPCRouter({
           references: referenceSelectionsSchema.optional(),
           attachments: contributionFilePublicationsSchema.optional()
         })
+        .refine(
+          (input) =>
+            input.reusedExampleId === undefined ||
+            input.replacesDefinitionId !== undefined,
+          { message: "Example reuse requires a replacement proposal." }
+        )
         .refine(
           ({
             vocabularySlug,
@@ -661,6 +668,7 @@ export const definitionsRouter = createTRPCRouter({
               term,
               definition: input.definition,
               initialExample: input.initialExample,
+              reusedExampleId: input.reusedExampleId,
               derivedFromRevisionId,
               replacesDefinitionId: input.replacesDefinitionId,
               surveyStepId: input.surveyStepId,
@@ -680,6 +688,7 @@ export const definitionsRouter = createTRPCRouter({
               // example records become canonical.
               example: "",
               initialExample: input.initialExample,
+              reusedExampleId: input.reusedExampleId,
               changeNote: isRevision
                 ? aiSuggestion
                   ? "AI-assisted suggested revision"

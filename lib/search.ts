@@ -73,7 +73,7 @@ const featuredExampleMatch = (query: string) =>
 const activeExampleMatch = (query: string) => sql`exists (
   select 1
   from ${definitionExamplesTable} search_example
-  where search_example."definitionId" = ${definitionsTable.id}
+  where (search_example."definitionId" = ${definitionsTable.id} or search_example.id = ${definitionsTable.reusedExampleId})
     and search_example."withdrawnAt" is null
     and to_tsvector('english', search_example.text) @@ ${tsQuery(query)}
 )`
@@ -89,7 +89,7 @@ const activeExampleHeadline = (query: string) => sql<string | null>`(
     ${SEARCH_HEADLINE_OPTIONS}
   )
   from ${definitionExamplesTable} search_example
-  where search_example."definitionId" = ${definitionsTable.id}
+  where (search_example."definitionId" = ${definitionsTable.id} or search_example.id = ${definitionsTable.reusedExampleId})
     and search_example."withdrawnAt" is null
     and to_tsvector('english', search_example.text) @@ ${tsQuery(query)}
   order by ts_rank(
@@ -142,8 +142,11 @@ const matchingDefinitionIds = (query: string) => sql`(
   select ${definitionsTable.id} from ${definitionsTable}
     where ${featuredExampleVector()} @@ ${tsQuery(query)}
   union
-  select ${definitionExamplesTable.definitionId}
+  select ${definitionsTable.id}
     from ${definitionExamplesTable}
+    inner join ${definitionsTable}
+      on (${definitionsTable.id} = ${definitionExamplesTable.definitionId}
+          or ${definitionsTable.reusedExampleId} = ${definitionExamplesTable.id})
     where ${definitionExamplesTable.withdrawnAt} is null
       and to_tsvector('english', ${definitionExamplesTable.text}) @@ ${tsQuery(query)}
 )`
