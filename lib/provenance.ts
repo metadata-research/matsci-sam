@@ -246,6 +246,7 @@ export const buildTermProvenance = async (
       definitionNumber: definitionsTable.definitionNumber,
       currentRevisionId: definitionsTable.currentRevisionId,
       replacesDefinitionId: definitionsTable.replacesDefinitionId,
+      reusedExampleId: definitionsTable.reusedExampleId,
       createdAt: definitionsTable.createdAt,
       author: {
         id: usersTable.id,
@@ -1092,6 +1093,17 @@ export const buildTermProvenance = async (
         }
       })
       addEdge(id, activityId, "wasGeneratedBy")
+
+      if (revision.version === 1 && definition.reusedExampleId !== null) {
+        const example = exampleById.get(definition.reusedExampleId)
+        const origin = example && definitionById.get(example.definitionId)
+        if (example && origin)
+          addEdge(
+            activityId,
+            exampleNodeId(origin.definitionNumber, example.exampleNumber),
+            "used"
+          )
+      }
 
       if (revision.version === 1 && definition.replacesDefinitionId !== null) {
         const replacementTarget = definitionById.get(

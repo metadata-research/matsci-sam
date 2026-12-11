@@ -156,6 +156,7 @@ export function DefinitionExamples({
             return (
               <li
                 key={example.id}
+                id={`example-${example.id}`}
                 className={cn(
                   "space-y-3 p-4 [&+li]:border-t sm:p-5",
                   example.isFeatured && "bg-primary/5"
@@ -164,7 +165,15 @@ export function DefinitionExamples({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                      Example {example.exampleNumber}
+                      {example.reusedFrom ? (
+                        <Link href={example.reusedFrom} className="underline">
+                          Reused from Definition{" "}
+                          {example.originalDefinitionNumber} · Example{" "}
+                          {example.exampleNumber}
+                        </Link>
+                      ) : (
+                        <>Example {example.exampleNumber}</>
+                      )}
                     </span>
                     {example.isFeatured ? (
                       <Badge className="border-primary/30 bg-primary/15 text-primary">
@@ -177,7 +186,10 @@ export function DefinitionExamples({
                     ) : null}
                   </div>
 
-                  {!readOnly && canFeature && !example.isFeatured ? (
+                  {!readOnly &&
+                  canFeature &&
+                  !example.isFeatured &&
+                  !example.reusedFrom ? (
                     <Button
                       type="button"
                       size="sm"

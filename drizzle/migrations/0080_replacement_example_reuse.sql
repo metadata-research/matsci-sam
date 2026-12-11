@@ -1,0 +1,3 @@
+ALTER TABLE "definitions" ADD COLUMN "reusedExampleId" integer;--> statement-breakpoint
+ALTER TABLE "definitions" ADD CONSTRAINT "definitions_reusedExampleId_definitionExamples_id_fk" FOREIGN KEY ("reusedExampleId") REFERENCES "public"."definitionExamples"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "definitions_reused_example_idx" ON "definitions" USING btree ("reusedExampleId");

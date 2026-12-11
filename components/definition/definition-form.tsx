@@ -222,6 +222,13 @@ const copySelections = (selections: DraftReferenceSelection[]) =>
   }))
 
 type DefinitionFormProps = {
+  reusableExamples?: ReadonlyArray<{
+    id: number
+    originalDefinitionNumber: number
+    exampleNumber: number
+    text: string
+    author: { name: string | null } | null
+  }>
   initialTerm?: string
   /** Explicit destination for a new term; inherited actions keep their source. */
   vocabularySlug?: string
@@ -393,6 +400,7 @@ const DefinitionFormOwner = ({
   expectedInstructions,
   derivedFromRevisionId,
   replacesDefinitionId,
+  reusableExamples,
   onPublished,
   onBusyChange,
   onMutationStart,
@@ -427,6 +435,10 @@ const DefinitionFormOwner = ({
       initialTerm.trim().toLowerCase() &&
       saved.confirmed.vocabularySlug === explicitVocabularySlug)
   const [restoringReferences, setRestoringReferences] = useState(!!savedDraft)
+  const [reusedExampleId, setReusedExampleId] = useState<number>()
+  const reusedExample = reusableExamples?.find(
+    (example) => example.id === reusedExampleId
+  )
   // Only Add offers Simple and Advanced. Other actions keep their full editor.
   const viewPreference = useViewPreference()
   const view: DefinitionView = isAdd ? viewPreference.view : "simple"
@@ -1268,6 +1280,7 @@ const DefinitionFormOwner = ({
       expectedInstructions,
       derivedFromRevisionId,
       replacesDefinitionId,
+      reusedExampleId,
       expectedVocabularySlug:
         lockedTerm === undefined ? confirmed.vocabularySlug : undefined,
       vocabularySlug: explicitVocabularySlug,
@@ -1999,6 +2012,41 @@ const DefinitionFormOwner = ({
                               </FormItem>
                             )}
                           />
+                          {!!reusableExamples?.length && (
+                            <label className="flex flex-col gap-2 text-sm">
+                              <span className="font-medium">
+                                Reuse an existing example
+                              </span>
+                              <select
+                                className="w-full rounded-md border bg-background p-2"
+                                value={reusedExampleId ?? ""}
+                                disabled={busy}
+                                onChange={(event) =>
+                                  setReusedExampleId(
+                                    event.target.value
+                                      ? Number(event.target.value)
+                                      : undefined
+                                  )
+                                }
+                              >
+                                <option value="">None</option>
+                                {reusableExamples.map((example) => (
+                                  <option key={example.id} value={example.id}>
+                                    Definition{" "}
+                                    {example.originalDefinitionNumber} · Example{" "}
+                                    {example.exampleNumber} ·{" "}
+                                    {example.author?.name ??
+                                      "Contributor Unrecorded"}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+                          {reusedExample && (
+                            <p className="whitespace-pre-wrap break-words border-l-2 pl-3 text-sm">
+                              {reusedExample.text}
+                            </p>
+                          )}
                           {isAdd && acceptsInitialExample && (
                             <Button
                               type="button"
@@ -2233,8 +2281,25 @@ const DefinitionFormOwner = ({
                         Edit definition
                       </Button>
                     </div>
+                    {reusedExample && (
+                      <div className="space-y-1 text-sm">
+                        <p className="font-medium">
+                          Reused from Definition{" "}
+                          {reusedExample.originalDefinitionNumber} · Example{" "}
+                          {reusedExample.exampleNumber}
+                        </p>
+                        <p className="whitespace-pre-wrap break-words">
+                          {reusedExample.text}
+                        </p>
+                        <p className="text-muted-foreground">
+                          {reusedExample.author?.name
+                            ? `Original contributor: ${reusedExample.author.name}`
+                            : "Original contributor unrecorded"}
+                        </p>
+                      </div>
+                    )}
                     {acceptsInitialExample &&
-                      (!simple || exampleValue.trim()) && (
+                      ((!simple && !reusedExample) || exampleValue.trim()) && (
                         <div className="flex flex-col gap-2">
                           <p className="font-medium">
                             Example of use (optional)

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { trpc } from "@/trpc/client"
 import { useRouter, useSearchParams } from "next/navigation"
 import { definitionPath } from "@/lib/public-identifiers"
 import { normalizeCommunityReviewReturn } from "@/lib/community-review-types"
@@ -58,6 +59,10 @@ export function DefinitionContributionActions({
   }
   const [action, setAction] = useState<Action>("choose")
   const [childBusy, setChildBusy] = useState(false)
+  const examples = trpc.examples.list.useQuery(
+    { definitionId },
+    { enabled: action === "replace" }
+  )
 
   if (action === "revise")
     return (
@@ -92,9 +97,22 @@ export function DefinitionContributionActions({
         <DefinitionForm
           lockedTerm={term}
           replacesDefinitionId={definitionId}
+          reusableExamples={examples.data?.items}
           onPublished={onPublished}
           onBusyChange={setChildBusy}
         />
+        {examples.isError && (
+          <p role="alert">
+            Examples could not be loaded.{" "}
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => void examples.refetch()}
+            >
+              Retry Loading Examples
+            </Button>
+          </p>
+        )}
         <Button
           type="button"
           variant="ghost"

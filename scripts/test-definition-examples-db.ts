@@ -26,6 +26,10 @@ const main = async () => {
   const { createDefinitionWithInitialRevision } = await import(
     "../lib/definition-revisions"
   )
+  const { activeExampleTextsForDefinitions } = await import(
+    "../lib/definition-example-queries"
+  )
+  const { buildTermProvenance } = await import("../lib/provenance")
   const {
     createDefinitionExample,
     DefinitionExampleStaleRevisionError,
@@ -101,6 +105,109 @@ const main = async () => {
 
       assert.equal(second.example.exampleNumber, 2)
       assert.equal(second.isFeatured, false)
+
+      const [reviewer] = await tx
+        .insert(usersTable)
+        .values({ name: `Replacement reviewer ${stamp}` })
+        .returning({ id: usersTable.id })
+      const proposal = {
+        termId: term.id,
+        authorId: reviewer.id,
+        definition:
+          "A corrected definition referring to the published example.",
+        example: "",
+        changeNote: "Replacement proposal",
+        source: "initial" as const,
+        replacesDefinitionId: definition.id,
+        reusedExampleId: second.example.id
+      }
+      const replacement = await createDefinitionWithInitialRevision(
+        tx,
+        proposal
+      )
+      assert.equal(replacement.definition.reusedExampleId, second.example.id)
+      assert.equal(replacement.definition.authorId, reviewer.id)
+      assert.equal(replacement.definition.example, "")
+      assert.deepEqual(
+        await tx.query.definitionExamplesTable.findMany({
+          where: eq(
+            definitionExamplesTable.definitionId,
+            replacement.definition.id
+          )
+        }),
+        []
+      )
+      assert.deepEqual(
+        await tx.query.definitionExamplesTable.findFirst({
+          where: eq(definitionExamplesTable.id, second.example.id)
+        }),
+        second.example,
+        "reuse preserves the original example, contributor and publication date"
+      )
+      const chained = await createDefinitionWithInitialRevision(tx, {
+        ...proposal,
+        replacesDefinitionId: replacement.definition.id
+      })
+      assert.equal(chained.definition.reusedExampleId, second.example.id)
+      assert.deepEqual(
+        (
+          await activeExampleTextsForDefinitions(
+            [replacement.definition.id],
+            tx
+          )
+        ).map((row) => row.text),
+        [second.example.text]
+      )
+      const provenance = await buildTermProvenance(term.id, { reader: tx })
+      assert.ok(provenance)
+      const originalNode = `definition_${definition.definitionNumber}_example_2`
+      assert.ok(
+        provenance.graph.edges.some(
+          (edge) =>
+            edge.source === `act_revision_${replacement.revision.id}` &&
+            edge.rel === "used" &&
+            edge.target === originalNode
+        )
+      )
+      assert.deepEqual(
+        provenance.graph.edges
+          .filter(
+            (edge) =>
+              edge.source === originalNode && edge.rel === "wasAttributedTo"
+          )
+          .map((edge) => edge.target),
+        [`user_${author.id}`]
+      )
+      await assert.rejects(
+        tx.transaction((savepoint) =>
+          createDefinitionWithInitialRevision(savepoint, {
+            ...proposal,
+            replacesDefinitionId: replacement.definition.id,
+            reusedExampleId: initialExample.id
+          })
+        ),
+        /Choose an active example/,
+        "only examples offered on the source definition can be selected"
+      )
+      await assert.rejects(
+        tx.transaction(async (savepoint) => {
+          await savepoint
+            .update(definitionExamplesTable)
+            .set({ withdrawnAt: new Date().toISOString() })
+            .where(eq(definitionExamplesTable.id, second.example.id))
+          assert.deepEqual(
+            await activeExampleTextsForDefinitions(
+              [replacement.definition.id],
+              savepoint
+            ),
+            [],
+            "a withdrawn source disappears from the replacement"
+          )
+          await createDefinitionWithInitialRevision(savepoint, proposal)
+        }),
+        /Choose an active example/,
+        "withdrawal after a form opens prevents stale reuse"
+      )
 
       const examples = await tx
         .select({
